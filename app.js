@@ -24,13 +24,50 @@
   function getSites() {
     var saved = loadSaved();
     var byId = {}, order = [];
-    (window.DEFAULT_SITES || []).forEach(function (s) { byId[s.id] = Object.assign({}, s); order.push(s.id); });
+    (window.DEFAULT_SITES || []).forEach(function (s, i) { byId[s.id] = Object.assign({}, s, { _defOrd: i }); order.push(s.id); });
     Object.keys(saved).forEach(function (id) {
       if (!byId[id]) order.push(id);
       byId[id] = Object.assign({}, byId[id] || {}, saved[id], { id: id, custom: !!saved[id].custom || !(window.DEFAULT_SITES || []).some(function (d) { return d.id === id; }) });
     });
-    return order.map(function (id) { return byId[id]; }).filter(function (s) { return !s.deleted; });
+    var list = order.map(function (id) { return byId[id]; }).filter(function (s) { return !s.deleted; });
+    list.sort(function (a, b) {
+      var ao = (typeof a.ord === "number") ? a.ord : (a._defOrd != null ? a._defOrd : 999);
+      var bo = (typeof b.ord === "number") ? b.ord : (b._defOrd != null ? b._defOrd : 999);
+      return ao - bo;
+    });
+    return list;
   }
+
+  /* ---- Settings / News / Log / Password (admin-managed, localStorage) ---- */
+  var SET_KEY = "yourDomainSettings.v1", NEWS_KEY = "yourDomainNews.v1", LOG_KEY = "yourDomainLog.v1", PASS_KEY = "yourDomainAdminPass.v1";
+  function getSettings() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) {}
+    return Object.assign({}, window.DEFAULT_SETTINGS || {}, saved);
+  }
+  function applySettings() {
+    var st = getSettings();
+    var set = function (id, v) { var el = document.getElementById(id); if (el && v) el.textContent = v; };
+    set("logoName", st.siteName); set("logoSub", st.tagline);
+    set("tbPhone", st.phone); set("tbEmail", st.email); set("tbAddress", st.address);
+    set("heroTitle", st.heroTitle); set("heroText", st.heroText);
+    if (st.siteName) document.title = st.siteName + " — " + (st.heroTitle || "");
+    var copy = document.querySelector(".copy-trigger");
+    if (copy && st.siteName) copy.innerHTML = "© <span id=\"year\">" + new Date().getFullYear() + "</span> " + esc(st.siteName) + " — All your websites in one place.";
+  }
+  function getNews() {
+    try { var n = JSON.parse(localStorage.getItem(NEWS_KEY)); if (Array.isArray(n)) return n; } catch (e) {}
+    return (window.NEWS_ITEMS || []).slice();
+  }
+  function saveNews(list) { localStorage.setItem(NEWS_KEY, JSON.stringify(list)); }
+  function addLog(action) {
+    var log = [];
+    try { log = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) {}
+    log.unshift({ t: new Date().toISOString(), action: action });
+    localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(0, 100)));
+  }
+  function getLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch (e) { return []; } }
+  function effectivePassword() { return localStorage.getItem(PASS_KEY) || ADMIN_PASSWORD; }
 
   var nav = document.getElementById("mainNav");
   var cardsEl = document.getElementById("siteCards");
@@ -99,7 +136,7 @@
   }
 
   function renderNews() {
-    document.getElementById("newsGrid").innerHTML = (window.NEWS_ITEMS || []).map(function (n) {
+    document.getElementById("newsGrid").innerHTML = getNews().map(function (n) {
       return '<article class="news-card"><span class="date">' + esc(n.date) + "</span><h3>" + esc(n.title) + "</h3><p>" + esc(n.text) + "</p></article>";
     }).join("");
   }
@@ -171,7 +208,8 @@
       custom: true, deleted: false
     });
     saveSaved(saved);
-    closeModal(); applyFilter();
+    addLog((editingId ? "Edited website: " : "Added website: ") + name + " (" + url + ")");
+    closeModal(); applyFilter(); renderAdminList(); renderStats();
     var sites = getSites(); var s = sites.filter(function (x) { return x.id === id; })[0];
     if (s) openSite(s);
   });
@@ -192,15 +230,7 @@
     var edit = e.target.closest("[data-edit]");
     var del = e.target.closest("[data-del]");
     if (open) { var s1 = getSites().filter(function (x) { return x.id === open.getAttribute("data-open"); })[0]; if (s1) openSite(s1); }
-    else if (del) {
-      var id = del.getAttribute("data-del");
-      if (confirm("Remove this website from the hub?")) {
-        var saved = loadSaved();
-        var isDefault = (window.DEFAULT_SITES || []).some(function (d) { return d.id === id; });
-        if (isDefault) { saved[id] = Object.assign({}, saved[id] || {}, { deleted: true }); } else { delete saved[id]; }
-        saveSaved(saved); applyFilter();
-      }
-    }
+    else if (del) { doDelete(del.getAttribute("data-del")); }
     else if (edit) { var s2 = getSites().filter(function (x) { return x.id === edit.getAttribute("data-edit"); })[0]; if (s2) openModal(s2); }
   });
   document.getElementById("viewerClose").addEventListener("click", closeViewer);
@@ -214,7 +244,7 @@
   document.getElementById("searchInput").addEventListener("input", applyFilter);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); } });
 
-  /* ---- Admin login + panel (opened from the © footer line) ---- */
+  /* ---- Admin login + full Admin Panel dashboard (opened from the © footer line) ---- */
   var loginBackdrop = document.getElementById("loginBackdrop");
   var panelBackdrop = document.getElementById("panelBackdrop");
   function openLogin() {
@@ -224,16 +254,70 @@
     document.getElementById("loginPass").focus();
   }
   function closeLogin() { loginBackdrop.hidden = true; }
+
+  function renderStats() {
+    var sites = getSites();
+    document.getElementById("statTotal").textContent = sites.length;
+    document.getElementById("statLive").textContent = sites.filter(function (s) { return !!s.url; }).length;
+    document.getElementById("statEmpty").textContent = sites.filter(function (s) { return !s.url; }).length;
+    document.getElementById("statNews").textContent = getNews().length;
+  }
   function renderAdminList() {
-    document.getElementById("adminList").innerHTML = getSites().map(function (s) {
+    var q = (document.getElementById("adminSearch").value || "").trim().toLowerCase();
+    var sites = getSites().filter(function (s) { return !q || (s.name + " " + s.title + " " + (s.url || "")).toLowerCase().indexOf(q) !== -1; });
+    document.getElementById("adminList").innerHTML = sites.map(function (s) {
       return '<div class="admin-row"><span class="ar-icon">' + logoHtml(s, "ar-logo") + '<span class="icon-fallback-sm">' + (ICONS[s.icon] || ICONS.globe) + "</span></span>" +
         '<div class="ar-main"><div class="ar-name">' + esc(s.name) + " — " + esc(s.title) + "</div>" +
         '<div class="ar-url">' + esc(s.url || "No link yet") + "</div></div>" +
+        '<button class="ar-move" data-admin-up="' + esc(s.id) + '" title="Move up">⬆️</button>' +
+        '<button class="ar-move" data-admin-down="' + esc(s.id) + '" title="Move down">⬇️</button>' +
         '<button data-admin-edit="' + esc(s.id) + '">✏️ Edit</button>' +
         '<button class="ar-del" data-admin-del="' + esc(s.id) + '">🗑️ Remove</button></div>';
-    }).join("") || '<p class="empty-note">No websites yet.</p>';
+    }).join("") || '<p class="empty-note">No websites found.</p>';
   }
-  function openPanel() { renderAdminList(); panelBackdrop.hidden = false; }
+  function moveSite(id, dir) {
+    var sites = getSites();
+    var idx = -1; sites.forEach(function (s, i) { if (s.id === id) idx = i; });
+    var j = idx + dir;
+    if (idx < 0 || j < 0 || j >= sites.length) return;
+    var tmp = sites[idx]; sites[idx] = sites[j]; sites[j] = tmp;
+    var saved = loadSaved();
+    sites.forEach(function (s, i) { saved[s.id] = Object.assign({}, saved[s.id] || {}, { id: s.id, ord: i }); });
+    saveSaved(saved); applyFilter(); renderAdminList(); addLog("Reordered website: " + tmp.name);
+  }
+  function renderNewsList() {
+    document.getElementById("newsList").innerHTML = getNews().map(function (n, i) {
+      return '<div class="admin-row"><div class="ar-main"><div class="ar-name">' + esc(n.title) + '</div><div class="ar-url">' + esc(n.date) + " — " + esc(n.text) + "</div></div>" +
+        '<button data-news-edit="' + i + '">✏️ Edit</button>' +
+        '<button class="ar-del" data-news-del="' + i + '">🗑️ Remove</button></div>';
+    }).join("") || '<p class="empty-note">No news items.</p>';
+  }
+  function renderLog() {
+    document.getElementById("logList").innerHTML = getLog().map(function (e) {
+      var d = new Date(e.t);
+      return '<div class="admin-row log-row"><div class="ar-main"><div class="ar-name">' + esc(e.action) + '</div><div class="ar-url">' + esc(d.toLocaleString()) + "</div></div></div>";
+    }).join("") || '<p class="empty-note">No activity yet.</p>';
+  }
+  function fillSettingsForm() {
+    var st = getSettings();
+    document.getElementById("sName").value = st.siteName || "";
+    document.getElementById("sTagline").value = st.tagline || "";
+    document.getElementById("sPhone").value = st.phone || "";
+    document.getElementById("sEmail").value = st.email || "";
+    document.getElementById("sAddress").value = st.address || "";
+    document.getElementById("sHeroTitle").value = st.heroTitle || "";
+    document.getElementById("sHeroText").value = st.heroText || "";
+  }
+  function showTab(name) {
+    document.querySelectorAll("#dashTabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === name); });
+    document.querySelectorAll(".dash-page").forEach(function (p) { p.hidden = p.getAttribute("data-page") !== name; });
+    if (name === "dash") renderStats();
+    if (name === "sites") renderAdminList();
+    if (name === "news") renderNewsList();
+    if (name === "log") renderLog();
+    if (name === "settings") fillSettingsForm();
+  }
+  function openPanel() { panelBackdrop.hidden = false; showTab("dash"); }
   function closePanel() { panelBackdrop.hidden = true; }
   function applyAdminUI() {
     document.getElementById("adminBar").hidden = !isAdmin();
@@ -248,8 +332,18 @@
     var isDefault = (window.DEFAULT_SITES || []).some(function (d) { return d.id === id; });
     if (isDefault) { saved[id] = Object.assign({}, saved[id] || {}, { id: id, deleted: true }); }
     else { delete saved[id]; }
-    saveSaved(saved); applyFilter(); renderAdminList();
+    saveSaved(saved); addLog("Removed website: " + s.name); applyFilter(); renderAdminList(); renderStats();
   }
+  function downloadBackup() {
+    var data = { sites: loadSaved(), settings: getSettings(), news: getNews(), log: getLog(), exportedAt: new Date().toISOString() };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "your-domain-backup.json"; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    addLog("Downloaded backup");
+  }
+  function doLogout() { sessionStorage.removeItem("yourDomainAdmin"); closePanel(); applyAdminUI(); }
+
   document.getElementById("copyTrigger").addEventListener("click", function () {
     if (isAdmin()) openPanel(); else openLogin();
   });
@@ -257,8 +351,9 @@
   loginBackdrop.addEventListener("click", function (e) { if (e.target === loginBackdrop) closeLogin(); });
   document.getElementById("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (document.getElementById("loginPass").value === ADMIN_PASSWORD) {
+    if (document.getElementById("loginPass").value === effectivePassword()) {
       sessionStorage.setItem("yourDomainAdmin", "1");
+      addLog("Admin logged in");
       closeLogin(); applyAdminUI(); openPanel();
     } else {
       document.getElementById("loginError").hidden = false;
@@ -266,22 +361,131 @@
   });
   document.getElementById("panelClose").addEventListener("click", closePanel);
   panelBackdrop.addEventListener("click", function (e) { if (e.target === panelBackdrop) closePanel(); });
+  document.getElementById("dashTabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-tab]"); if (b) showTab(b.getAttribute("data-tab"));
+  });
   document.getElementById("panelAdd").addEventListener("click", function () { closePanel(); openModal(null); });
+  document.getElementById("qaAdd").addEventListener("click", function () { closePanel(); openModal(null); });
+  document.getElementById("qaView").addEventListener("click", closePanel);
+  document.getElementById("qaExport").addEventListener("click", downloadBackup);
+  document.getElementById("qaLogout").addEventListener("click", doLogout);
+  document.getElementById("adminSearch").addEventListener("input", renderAdminList);
   document.getElementById("adminList").addEventListener("click", function (e) {
     var ed = e.target.closest("[data-admin-edit]");
     var dl = e.target.closest("[data-admin-del]");
+    var up = e.target.closest("[data-admin-up]");
+    var dn = e.target.closest("[data-admin-down]");
     if (ed) { var s = getSites().filter(function (x) { return x.id === ed.getAttribute("data-admin-edit"); })[0]; closePanel(); if (s) openModal(s); }
     else if (dl) { doDelete(dl.getAttribute("data-admin-del")); }
+    else if (up) { moveSite(up.getAttribute("data-admin-up"), -1); }
+    else if (dn) { moveSite(dn.getAttribute("data-admin-down"), 1); }
   });
-  document.getElementById("logoutBtn").addEventListener("click", function () {
-    sessionStorage.removeItem("yourDomainAdmin"); closePanel(); applyAdminUI();
-  });
+  document.getElementById("logoutBtn").addEventListener("click", doLogout);
   document.getElementById("exportBtn").addEventListener("click", function () {
     var text = JSON.stringify(getSites().map(function (s) { return { id: s.id, name: s.name, title: s.title, url: s.url, desc: s.desc, icon: s.icon }; }), null, 2);
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { alert("Site list copied. Send it to make these sites permanent for everyone."); });
     else prompt("Copy the site list:", text);
   });
+  document.getElementById("settingsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var st = {
+      siteName: document.getElementById("sName").value.trim(),
+      tagline: document.getElementById("sTagline").value.trim(),
+      phone: document.getElementById("sPhone").value.trim(),
+      email: document.getElementById("sEmail").value.trim(),
+      address: document.getElementById("sAddress").value.trim(),
+      heroTitle: document.getElementById("sHeroTitle").value.trim(),
+      heroText: document.getElementById("sHeroText").value.trim()
+    };
+    localStorage.setItem(SET_KEY, JSON.stringify(st));
+    applySettings(); addLog("Updated site settings"); alert("Settings saved and applied.");
+  });
+  var newsEditIdx = null;
+  document.getElementById("newsList").addEventListener("click", function (e) {
+    var ed = e.target.closest("[data-news-edit]");
+    var dl = e.target.closest("[data-news-del]");
+    var list = getNews();
+    if (ed) {
+      newsEditIdx = parseInt(ed.getAttribute("data-news-edit"), 10);
+      var n = list[newsEditIdx];
+      document.getElementById("nDate").value = n.date || "";
+      document.getElementById("nTitle").value = n.title || "";
+      document.getElementById("nText").value = n.text || "";
+      document.getElementById("newsFormTitle").textContent = "Edit News";
+      document.getElementById("newsCancelEdit").hidden = false;
+    } else if (dl) {
+      var i = parseInt(dl.getAttribute("data-news-del"), 10);
+      if (confirm("Remove this news item?")) { addLog("Removed news: " + (list[i] ? list[i].title : "")); list.splice(i, 1); saveNews(list); renderNewsList(); renderNews(); renderStats(); }
+    }
+  });
+  document.getElementById("newsCancelEdit").addEventListener("click", function () {
+    newsEditIdx = null;
+    document.getElementById("newsForm").reset();
+    document.getElementById("newsFormTitle").textContent = "Add News";
+    this.hidden = true;
+  });
+  document.getElementById("newsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var item = {
+      date: document.getElementById("nDate").value.trim() || "Latest",
+      title: document.getElementById("nTitle").value.trim(),
+      text: document.getElementById("nText").value.trim()
+    };
+    if (!item.title) { alert("Give the news a title."); return; }
+    var list = getNews();
+    if (newsEditIdx != null) { list[newsEditIdx] = item; addLog("Edited news: " + item.title); }
+    else { list.unshift(item); addLog("Added news: " + item.title); }
+    saveNews(list);
+    newsEditIdx = null;
+    document.getElementById("newsForm").reset();
+    document.getElementById("newsFormTitle").textContent = "Add News";
+    document.getElementById("newsCancelEdit").hidden = true;
+    renderNewsList(); renderNews(); renderStats();
+  });
+  document.getElementById("bkDownload").addEventListener("click", downloadBackup);
+  document.getElementById("bkCopy").addEventListener("click", function () { document.getElementById("exportBtn").click(); });
+  document.getElementById("bkImport").addEventListener("change", function () {
+    var file = this.files && this.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        if (data.sites) localStorage.setItem(LS_KEY, JSON.stringify(data.sites));
+        if (data.settings) localStorage.setItem(SET_KEY, JSON.stringify(data.settings));
+        if (Array.isArray(data.news)) saveNews(data.news);
+        addLog("Imported a backup");
+        applySettings(); applyFilter(); renderNews(); renderAdminList(); renderStats();
+        alert("Backup imported and applied.");
+      } catch (err) { alert("That file is not a valid backup."); }
+    };
+    reader.readAsText(file);
+    this.value = "";
+  });
+  document.getElementById("bkReset").addEventListener("click", function () {
+    if (!confirm("Reset EVERYTHING to the original defaults? All admin changes in this browser will be removed.")) return;
+    [LS_KEY, SET_KEY, NEWS_KEY, LOG_KEY].forEach(function (k) { localStorage.removeItem(k); });
+    applySettings(); applyFilter(); renderNews(); showTab("dash");
+    alert("Reset done — the site is back to its original defaults.");
+  });
+  document.getElementById("logClear").addEventListener("click", function () {
+    if (confirm("Clear the activity log?")) { localStorage.removeItem(LOG_KEY); renderLog(); }
+  });
+  document.getElementById("passForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = document.getElementById("passError");
+    var cur = document.getElementById("pCurrent").value;
+    var nw = document.getElementById("pNew").value;
+    var rp = document.getElementById("pRepeat").value;
+    if (cur !== effectivePassword()) { err.textContent = "Current password is wrong."; err.hidden = false; return; }
+    if (nw.length < 6) { err.textContent = "New password must be at least 6 characters."; err.hidden = false; return; }
+    if (nw !== rp) { err.textContent = "New passwords do not match."; err.hidden = false; return; }
+    localStorage.setItem(PASS_KEY, nw);
+    addLog("Admin password changed (this browser)");
+    err.hidden = true;
+    document.getElementById("passForm").reset();
+    alert("Password changed for this browser.");
+  });
 
   document.getElementById("year").textContent = new Date().getFullYear();
-  renderNav(""); renderCards(""); renderNews(); applyAdminUI();
+  applySettings(); renderNav(""); renderCards(""); renderNews(); applyAdminUI();
 })();

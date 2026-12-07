@@ -13,9 +13,9 @@
 <!-- ===== Top utility bar ===== -->
 <div class="topbar">
   <div class="topbar-inner">
-    <span class="tb-item"><span class="tb-ico">📞</span> CALL US <strong>123-456-7890</strong></span>
-    <span class="tb-item"><span class="tb-ico">✉️</span> EMAIL <strong>info@itcompany.com</strong></span>
-    <span class="tb-item"><span class="tb-ico">📍</span> ADDRESS <strong>15, Edison Street, Baltimore</strong></span>
+    <span class="tb-item"><span class="tb-ico">📞</span> CALL US <strong id="tbPhone">123-456-7890</strong></span>
+    <span class="tb-item"><span class="tb-ico">✉️</span> EMAIL <strong id="tbEmail">info@itcompany.com</strong></span>
+    <span class="tb-item"><span class="tb-ico">📍</span> ADDRESS <strong id="tbAddress">15, Edison Street, Baltimore</strong></span>
     <span class="tb-social">
       <a href="#" aria-label="Facebook">f</a>
       <a href="#" class="tw" aria-label="Twitter">🐦</a>
@@ -37,8 +37,8 @@
       <circle cx="32" cy="30" r="6" fill="#0ea5d8"/>
     </svg>
     <div>
-      <div class="logo-name">Domain Name</div>
-      <div class="logo-sub">Your websites, one hub</div>
+      <div class="logo-name" id="logoName">Domain Name</div>
+      <div class="logo-sub" id="logoSub">Your websites, one hub</div>
     </div>
   </div>
   <button class="add-btn header-add" id="addBtnTop" hidden>+ Add Website</button>
@@ -51,8 +51,8 @@
 <section class="hero" id="homeHero">
   <div class="hero-overlay"></div>
   <div class="hero-content">
-    <h1>Welcome to the World of<br>Civil Engineering</h1>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.</p>
+    <h1 id="heroTitle">Welcome to the World of Civil Engineering</h1>
+    <p id="heroText">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.</p>
     <a class="explore-btn" href="#howItWorks">Explore <span class="explore-arrow">›</span></a>
   </div>
 </section>
@@ -126,15 +126,115 @@
   </div>
 </div>
 
-<!-- ===== Admin panel (manage all websites) ===== -->
+<!-- ===== Admin Panel (full dashboard) ===== -->
 <div class="modal-backdrop" id="panelBackdrop" hidden>
-  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
-    <h3 id="panelTitle">Admin Panel — Websites</h3>
-    <p class="panel-note">Only the admin can add, edit or remove websites. Changes here save in this browser; send the list to make them permanent for everyone.</p>
-    <div class="admin-list" id="adminList"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn-save" id="panelAdd">+ Add Website</button>
-      <button type="button" class="btn-ghost" id="panelClose">Close</button>
+  <div class="modal dashboard" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="dash-head">
+      <h3 id="panelTitle">🔐 Admin Panel</h3>
+      <button type="button" class="btn-ghost" id="panelClose">✕ Close</button>
+    </div>
+    <div class="dash-tabs" id="dashTabs">
+      <button data-tab="dash" class="active">📊 Dashboard</button>
+      <button data-tab="sites">🌐 Websites</button>
+      <button data-tab="settings">⚙️ Site Settings</button>
+      <button data-tab="news">📰 News</button>
+      <button data-tab="backup">💾 Backup</button>
+      <button data-tab="log">📝 Activity Log</button>
+      <button data-tab="security">🔑 Security</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dash-page" data-page="dash">
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-num" id="statTotal">0</span><span>Total Websites</span></div>
+        <div class="stat"><span class="stat-num" id="statLive">0</span><span>With Links</span></div>
+        <div class="stat"><span class="stat-num" id="statEmpty">0</span><span>Without Links</span></div>
+        <div class="stat"><span class="stat-num" id="statNews">0</span><span>News Items</span></div>
+      </div>
+      <div class="quick-actions">
+        <button class="btn-save" id="qaAdd">+ Add Website</button>
+        <button class="btn-ghost" id="qaView">👁️ View Site</button>
+        <button class="btn-ghost" id="qaExport">💾 Download Backup</button>
+        <button class="btn-ghost" id="qaLogout">Logout</button>
+      </div>
+      <p class="panel-note">Everything is managed from here: websites, site settings, news, backup and security. Changes save in this browser — use Backup → Copy Site List and send it to make changes permanent for everyone.</p>
+    </div>
+
+    <!-- Websites -->
+    <div class="dash-page" data-page="sites" hidden>
+      <div class="sites-tools">
+        <input id="adminSearch" type="search" placeholder="Search websites…">
+        <button type="button" class="btn-save" id="panelAdd">+ Add Website</button>
+      </div>
+      <div class="admin-list" id="adminList"></div>
+    </div>
+
+    <!-- Site Settings -->
+    <div class="dash-page" data-page="settings" hidden>
+      <form id="settingsForm">
+        <label>Site name <input id="sName" maxlength="40"></label>
+        <label>Tagline <input id="sTagline" maxlength="60"></label>
+        <div class="form-2col">
+          <label>Phone <input id="sPhone" maxlength="30"></label>
+          <label>Email <input id="sEmail" maxlength="50"></label>
+        </div>
+        <label>Address <input id="sAddress" maxlength="80"></label>
+        <label>Hero title <input id="sHeroTitle" maxlength="80"></label>
+        <label>Hero text <textarea id="sHeroText" rows="3" maxlength="300"></textarea></label>
+        <div class="modal-actions">
+          <button type="submit" class="btn-save">Save Settings</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- News -->
+    <div class="dash-page" data-page="news" hidden>
+      <div class="admin-list" id="newsList"></div>
+      <form id="newsForm" class="news-form">
+        <h4 id="newsFormTitle">Add News</h4>
+        <div class="form-2col">
+          <label>Label / date <input id="nDate" maxlength="20" placeholder="e.g. Latest"></label>
+          <label>Title <input id="nTitle" maxlength="70" placeholder="News title"></label>
+        </div>
+        <label>Text <textarea id="nText" rows="2" maxlength="220" placeholder="Short news text…"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="newsCancelEdit" hidden>Cancel Edit</button>
+          <button type="submit" class="btn-save">Save News</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Backup -->
+    <div class="dash-page" data-page="backup" hidden>
+      <div class="backup-actions">
+        <button class="btn-save" id="bkDownload">⬇️ Download Backup (JSON)</button>
+        <button class="btn-ghost" id="bkCopy">📋 Copy Site List for sites.js</button>
+        <label class="btn-ghost file-label">⬆️ Import Backup <input type="file" id="bkImport" accept=".json,application/json" hidden></label>
+        <button class="btn-ghost danger" id="bkReset">🗑️ Reset Everything to Defaults</button>
+      </div>
+      <p class="panel-note">Backup includes websites, settings, news and the activity log from this browser. Import restores them here. Reset removes all admin changes from this browser and restores the original site.</p>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="dash-page" data-page="log" hidden>
+      <div class="admin-list" id="logList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost danger" id="logClear">Clear Log</button>
+      </div>
+    </div>
+
+    <!-- Security -->
+    <div class="dash-page" data-page="security" hidden>
+      <form id="passForm">
+        <label>Current password <input id="pCurrent" type="password" autocomplete="current-password"></label>
+        <label>New password <input id="pNew" type="password" autocomplete="new-password" minlength="6"></label>
+        <label>Repeat new password <input id="pRepeat" type="password" autocomplete="new-password"></label>
+        <p class="form-error" id="passError" hidden></p>
+        <p class="panel-note">The new password saves in this browser. To change it for every device, ask for the code default in <strong>app.js</strong> to be changed and pushed. This is a light lock for a static page, not strong security.</p>
+        <div class="modal-actions">
+          <button type="submit" class="btn-save">Change Password</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

@@ -153,6 +153,17 @@ window.DEFAULT_SITES = [
   }
 ];
 
+/* Site settings — also editable from the Admin Panel → Site Settings. */
+window.DEFAULT_SETTINGS = {
+  siteName: "Domain Name",
+  tagline: "Your websites, one hub",
+  phone: "123-456-7890",
+  email: "info@itcompany.com",
+  address: "15, Edison Street, Baltimore",
+  heroTitle: "Welcome to the World of Civil Engineering",
+  heroText: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida."
+};
+
 window.NEWS_ITEMS = [
   { date: "Latest", title: "15 CivilOS tools are now here", text: "All the Tools & applications from CivilOS AI — Photopea, iLovePDF, Desmos, FLUX and more — now live in this hub with their logos and descriptions." },
   { date: "How to", title: "Admin adds new websites", text: "Only the admin can add or remove websites: click the © line in the footer, log in, and use the Admin Panel." },

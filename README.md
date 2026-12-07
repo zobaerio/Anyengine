@@ -12,14 +12,21 @@ CivilOS AI plus the same 15 “Tools & applications” (Free Tools) that were ad
 - **HOW IT WORKS** section with a photo and cards: **Title 1 (Web 1), Title 2 (Web 2), Title 3 (Web 3), Title 4 (Web 4)** — plus Web 5–Web 9 cards
 - News section at the bottom
 
-## How to add a website — ADMIN ONLY
-Visitors cannot add or remove websites. Only the admin can:
+## Admin Panel — ADMIN ONLY
+Visitors cannot change anything. Only the admin can, from the full Admin Panel:
 
 1. Scroll to the footer and **click the © line** → the hidden **Admin Login** opens
-2. Enter the admin password (set as `ADMIN_PASSWORD` in `app.js` — change it there and push)
-3. The **Admin Panel** opens: **+ Add Website**, **✏️ Edit** and **🗑️ Remove** for every site, plus an Admin bar with Logout
+2. Enter the admin password (default set as `ADMIN_PASSWORD` in `app.js`; also changeable in the panel)
+3. The **Admin Panel** dashboard opens with 7 tabs:
+   - **📊 Dashboard** — totals (websites / with links / without links / news) + quick actions
+   - **🌐 Websites** — search, add, edit, remove, and ⬆️⬇️ reorder every website
+   - **⚙️ Site Settings** — site name, tagline, phone, email, address, hero title & text (applied live)
+   - **📰 News** — add, edit, remove news items
+   - **💾 Backup** — download/import a full JSON backup, copy the site list for `sites.js`, or reset everything to defaults
+   - **📝 Activity Log** — every admin action with date & time
+   - **🔑 Security** — change the admin password
 
-Admin changes save in the admin's own browser. **Permanent way (for everyone):** edit `sites.js` — add one entry to `DEFAULT_SITES` with `name`, `title`, `url`, `desc`, `icon` — then commit and push. (The Admin Panel's “Copy Site List” button copies the current list to send for a permanent update.)
+Admin changes save in the admin's own browser. **Permanent way (for everyone):** edit `sites.js` / use Backup → “Copy Site List for sites.js”, then commit and push.
 
 Note: a static GitHub Pages site has no server, so the password is a light lock, not strong security.
 
