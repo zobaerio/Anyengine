@@ -1,4 +1,6 @@
-# Your-Domain
+# AnyEngine (repo: Your-Domain)
+
+Client project — brand **AnyEngine**, domain **anyengine.net** (chosen by the client, 2026-12-07).
 
 A website hub built exactly like the design photo: one page where **any website can be added** and opened from a single place.
 

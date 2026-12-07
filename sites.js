@@ -155,10 +155,10 @@ window.DEFAULT_SITES = [
 
 /* Site settings — also editable from the Admin Panel → Site Settings. */
 window.DEFAULT_SETTINGS = {
-  siteName: "Domain Name",
-  tagline: "Your websites, one hub",
+  siteName: "AnyEngine",
+  tagline: "Every engineering tool in one place",
   phone: "123-456-7890",
-  email: "info@itcompany.com",
+  email: "info@anyengine.net",
   address: "15, Edison Street, Baltimore",
   heroTitle: "Welcome to the World of Civil Engineering",
   heroText: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida."
