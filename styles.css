@@ -176,3 +176,78 @@ button{font:inherit;cursor:pointer}
   .topbar-inner{gap:12px}
   .tb-social{margin-left:0}
 }
+
+/* ============================================================
+   DESIGN UPGRADE v2 — clean sticky tab bar (no overlap),
+   hero slider, hover effects everywhere, slide-in reveals
+   ============================================================ */
+
+/* --- Sticky pill tab bar: one swipeable row, nothing sticks together --- */
+.main-nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:12px 16px;margin-top:10px;border-radius:14px;box-shadow:0 6px 20px rgba(16,31,60,.10);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.main-nav::-webkit-scrollbar{display:none}
+.nav-tab,.nav-tab.small{flex:none;white-space:nowrap;border-radius:999px;border:1px solid #dbe5ee;background:#f4f8fb;color:#334e68;padding:9px 18px;font-size:14.5px;box-shadow:none;margin:0;transition:all .22s ease}
+.nav-tab:hover,.nav-tab.small:hover{background:#e3f0e9;color:#2e7d32;transform:translateY(-2px);box-shadow:0 6px 14px rgba(139,195,74,.35);border-color:#bcd99a}
+.nav-tab.active,.nav-tab.small.active{background:linear-gradient(135deg,#9ccc4f,#6fa832);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(111,168,50,.45)}
+
+/* --- Header polish --- */
+.site-header{padding-top:6px}
+.logo-wrap{border-radius:0 0 14px 0;box-shadow:0 8px 20px rgba(16,31,60,.25)}
+.topbar{background:linear-gradient(90deg,#eef3f6,#e6f2e9)}
+
+/* --- Hero slider --- */
+.hero{background:none;overflow:hidden;border-radius:0 0 18px 18px;box-shadow:0 14px 34px rgba(16,31,60,.25)}
+.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.04);transition:opacity .8s ease,transform 1.2s ease;pointer-events:none;display:flex;align-items:center}
+.hero-slide.active{opacity:1;transform:scale(1);pointer-events:auto}
+.hero-slide .hero-content{animation:heroUp .8s ease both}
+@keyframes heroUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero-arrow-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;backdrop-filter:blur(4px);transition:all .2s}
+.hero-arrow-btn:hover{background:var(--green);transform:translateY(-50%) scale(1.1)}
+.hero-arrow-btn.prev{left:14px}.hero-arrow-btn.next{right:14px}
+.hero-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;z-index:6}
+.hero-dots button{width:10px;height:10px;border-radius:50%;border:0;background:rgba(255,255,255,.45);padding:0;transition:all .25s}
+.hero-dots button.active{background:var(--green);width:28px;border-radius:6px}
+.explore-btn{transition:all .22s;box-shadow:0 8px 20px rgba(30,155,216,.4)}
+.explore-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(30,155,216,.5)}
+
+/* --- Cards: hover + slide-in reveal --- */
+.site-card{border-radius:14px;transition:transform .3s ease,box-shadow .3s ease,opacity .6s ease;opacity:0;transform:translateY(28px)}
+.site-card.in{opacity:1;transform:none}
+.site-card.in:hover{transform:translateY(-7px);box-shadow:0 18px 36px rgba(16,31,60,.20)}
+.site-card .icon{transition:transform .3s ease}
+.site-card:hover .icon{transform:scale(1.1) rotate(-3deg)}
+.site-card .card-logo{transition:transform .3s ease}
+.site-card:hover .card-logo{transform:scale(1.08)}
+.card-open{transition:all .22s}
+.card-open:hover:not(.disabled){background:var(--green-d);transform:translateY(-2px);box-shadow:0 8px 18px rgba(124,179,66,.45)}
+.site-card.green .card-open:hover{background:#f1f8e9;color:#33691e}
+
+/* --- How it works image hover --- */
+.how-img{transition:transform .4s ease,box-shadow .4s ease;box-shadow:0 10px 26px rgba(16,31,60,.15)}
+.how-img:hover{transform:scale(1.02);box-shadow:0 16px 34px rgba(16,31,60,.22)}
+
+/* --- News slider --- */
+.news-head{display:flex;justify-content:space-between;align-items:center}
+.news-head h2{font-size:24px;margin:12px 0 16px;color:var(--ink)}
+.news-nav{display:flex;gap:6px}
+.news-nav button{width:36px;height:36px;border-radius:50%;border:1px solid #d5e0e8;background:#fff;font-size:20px;color:var(--navy);transition:all .2s}
+.news-nav button:hover{background:var(--green);color:#fff;border-color:var(--green);transform:scale(1.08)}
+.news-grid{display:flex;overflow-x:auto;gap:16px;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.news-card{flex:0 0 300px;scroll-snap-align:start;border-radius:14px;transition:transform .3s,box-shadow .3s;opacity:0;transform:translateY(24px)}
+.news-card.in{opacity:1;transform:none}
+.news-card.in:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(16,31,60,.14)}
+@media (max-width:520px){.news-card{flex-basis:250px}.hero-arrow-btn{display:none}}
+
+/* --- Buttons & misc hover --- */
+.add-btn{transition:all .22s}
+.add-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(139,195,74,.5)}
+.btn-open{transition:all .2s}
+.btn-open:hover{background:var(--green-d);transform:translateY(-2px)}
+.tb-social a{transition:all .2s}
+.tb-social a:hover{transform:translateY(-2px) scale(1.1);background:var(--green);color:#fff;border-color:var(--green)}
+.copy-trigger{transition:color .2s}
+.copy-trigger:hover{color:var(--navy)}
+.admin-row{transition:all .2s}
+.admin-row:hover{border-color:#bcd99a;box-shadow:0 6px 16px rgba(16,31,60,.08)}
+.dash-tabs button{transition:all .2s}
+.dash-tabs button:hover{transform:translateY(-2px)}
+@media (max-width:520px){.hero{min-height:430px}.hero-content{padding:38px 26px}}

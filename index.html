@@ -47,14 +47,35 @@
 <!-- ===== Navigation tabs (built from sites.js + your saved sites) ===== -->
 <nav class="main-nav" id="mainNav" aria-label="Websites"></nav>
 
-<!-- ===== Hero ===== -->
+<!-- ===== Hero slider ===== -->
 <section class="hero" id="homeHero">
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <h1 id="heroTitle">Welcome to the World of Civil Engineering</h1>
-    <p id="heroText">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.</p>
-    <a class="explore-btn" href="#howItWorks">Explore <span class="explore-arrow">›</span></a>
+  <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1600&q=80&auto=format&fit=crop')">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 id="heroTitle">Welcome to the World of Civil Engineering</h1>
+      <p id="heroText">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.</p>
+      <a class="explore-btn" href="#howItWorks">Explore <span class="explore-arrow">›</span></a>
+    </div>
   </div>
+  <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1600&q=80&auto=format&fit=crop')">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>All Your Tools in One Place</h1>
+      <p>Photopea, iLovePDF, Desmos, GeoGebra, FLUX and 10 more free tools — open any of them right here, no new tab hunting.</p>
+      <a class="explore-btn" href="#howItWorks">See the Tools <span class="explore-arrow">›</span></a>
+    </div>
+  </div>
+  <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1600&q=80&auto=format&fit=crop')">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Powered by CivilOS AI</h1>
+      <p>House design, estimation, BOQ, CAD, 3D and project management — the complete platform for civil engineers.</p>
+      <a class="explore-btn" href="https://civilosai.pro.bd" target="_blank" rel="noopener">Visit CivilOS <span class="explore-arrow">›</span></a>
+    </div>
+  </div>
+  <button class="hero-arrow-btn prev" id="heroPrev" aria-label="Previous slide">‹</button>
+  <button class="hero-arrow-btn next" id="heroNext" aria-label="Next slide">›</button>
+  <div class="hero-dots" id="heroDots"></div>
 </section>
 
 <!-- ===== Embedded website viewer ===== -->
@@ -93,7 +114,13 @@
 <!-- ===== News ===== -->
 <section class="news" id="newsSection">
   <span class="kicker">NEWS</span>
-  <h2>Latest updates</h2>
+  <div class="news-head">
+    <h2>Latest updates</h2>
+    <div class="news-nav">
+      <button id="newsPrev" aria-label="Previous news">‹</button>
+      <button id="newsNext" aria-label="Next news">›</button>
+    </div>
+  </div>
   <div class="news-grid" id="newsGrid"></div>
 </section>
 

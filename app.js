@@ -137,6 +137,7 @@
 
   function renderNews() {
     document.getElementById("newsGrid").innerHTML = getNews().map(function (n) {
+      setTimeout(function () { if (typeof scheduleReveal === "function") scheduleReveal(); }, 60);
       return '<article class="news-card"><span class="date">' + esc(n.date) + "</span><h3>" + esc(n.title) + "</h3><p>" + esc(n.text) + "</p></article>";
     }).join("");
   }
@@ -167,7 +168,7 @@
     var v = document.getElementById("searchInput").value.trim().toLowerCase();
     return v || "";
   }
-  function applyFilter() { var f = currentFilter(); renderNav(f); renderCards(f); }
+  function applyFilter() { var f = currentFilter(); renderNav(f); renderCards(f); scheduleReveal(); }
 
   /* ---- Modal: add / edit ---- */
   var backdrop = document.getElementById("modalBackdrop");
@@ -486,6 +487,52 @@
     alert("Password changed for this browser.");
   });
 
+  /* ---- Hero slider ---- */
+  var heroSlides = Array.prototype.slice.call(document.querySelectorAll(".hero-slide"));
+  var heroDots = document.getElementById("heroDots");
+  var heroIdx = 0, heroTimer = null;
+  heroSlides.forEach(function (_, i) {
+    var d = document.createElement("button");
+    d.setAttribute("aria-label", "Slide " + (i + 1));
+    d.addEventListener("click", function () { goSlide(i); restartHero(); });
+    heroDots.appendChild(d);
+  });
+  function paintDots() { Array.prototype.forEach.call(heroDots.children, function (d, i) { d.classList.toggle("active", i === heroIdx); }); }
+  function goSlide(i) {
+    heroSlides[heroIdx].classList.remove("active");
+    heroIdx = (i + heroSlides.length) % heroSlides.length;
+    heroSlides[heroIdx].classList.add("active");
+    paintDots();
+  }
+  function restartHero() { clearInterval(heroTimer); heroTimer = setInterval(function () { goSlide(heroIdx + 1); }, 5000); }
+  document.getElementById("heroPrev").addEventListener("click", function () { goSlide(heroIdx - 1); restartHero(); });
+  document.getElementById("heroNext").addEventListener("click", function () { goSlide(heroIdx + 1); restartHero(); });
+  document.getElementById("homeHero").addEventListener("mouseenter", function () { clearInterval(heroTimer); });
+  document.getElementById("homeHero").addEventListener("mouseleave", restartHero);
+  paintDots(); restartHero();
+
+  /* ---- Slide-in reveal on scroll (cards + news) ---- */
+  var revealObs = null;
+  if ("IntersectionObserver" in window) {
+    revealObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); revealObs.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+  }
+  function scheduleReveal() {
+    setTimeout(function () {
+      document.querySelectorAll(".site-card:not(.in), .news-card:not(.in)").forEach(function (el, i) {
+        el.style.transitionDelay = (i % 4) * 70 + "ms";
+        if (revealObs) revealObs.observe(el); else el.classList.add("in");
+      });
+      /* Safety: never leave cards hidden */
+      setTimeout(function () { document.querySelectorAll(".site-card:not(.in), .news-card:not(.in)").forEach(function (el) { el.classList.add("in"); }); }, 1600);
+    }, 40);
+  }
+
+  /* ---- News slider buttons ---- */
+  document.getElementById("newsPrev").addEventListener("click", function () { document.getElementById("newsGrid").scrollBy({ left: -320, behavior: "smooth" }); });
+  document.getElementById("newsNext").addEventListener("click", function () { document.getElementById("newsGrid").scrollBy({ left: 320, behavior: "smooth" }); });
+
   document.getElementById("year").textContent = new Date().getFullYear();
-  applySettings(); renderNav(""); renderCards(""); renderNews(); applyAdminUI();
+  applySettings(); renderNav(""); renderCards(""); renderNews(); applyAdminUI(); scheduleReveal();
 })();
