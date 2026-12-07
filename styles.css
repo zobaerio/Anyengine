@@ -318,3 +318,63 @@ h1{font-size:clamp(26px,6.2vw,40px)}
 @media (min-width:1400px){
   .topbar-inner,.site-header,.main-nav,.hero,.how,.news,.footer,.viewer,.admin-bar{max-width:1280px}
 }
+
+/* ============================================================
+   FEATURES v4 — category filter, favorites, sort, dark mode,
+   back-to-top, developer credit
+   ============================================================ */
+.footer{justify-content:space-between}
+.dev-credit{font-size:11.5px;color:#8aa0b4;margin-left:auto}
+.dev-credit a{color:#7d94a8;text-decoration:none}
+.dev-credit a:hover{color:var(--green-d);text-decoration:underline}
+@media (max-width:640px){.footer{justify-content:center}.dev-credit{margin-left:0;width:100%;text-align:center}}
+
+.filter-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:#f4f8fb;border:1px solid #dbe5ee;color:#334e68;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;transition:all .2s}
+.chip:hover{transform:translateY(-2px);border-color:#bcd99a;color:#2e7d32}
+.chip.active{background:linear-gradient(135deg,#9ccc4f,#6fa832);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(111,168,50,.4)}
+#sortSel{padding:9px 12px;border:1px solid #cbd9e2;border-radius:999px;font:inherit;font-size:13.5px;font-weight:700;color:#334e68;background:#fff}
+.fav-btn{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);border:1px solid #e3d9a0;border-radius:50%;width:30px;height:30px;font-size:15px;line-height:1;color:#c9a227;transition:all .2s;z-index:2}
+.fav-btn:hover{transform:scale(1.15)}
+.fav-btn.on{background:#ffd94d;border-color:#e3c341}
+.cat-tag{display:inline-block;background:rgba(16,31,60,.08);color:#486581;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:20px;padding:3px 9px;margin-bottom:8px}
+.site-card.green .cat-tag{background:rgba(255,255,255,.25);color:#fff}
+
+#toTop{position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:20px;box-shadow:0 10px 24px rgba(16,31,60,.35);opacity:0;pointer-events:none;transition:all .25s;z-index:60}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{background:var(--green-d);transform:translateY(-3px)}
+
+/* Dark mode */
+html[data-theme="dark"] body{background:#0b1424;color:#d7e3ee}
+html[data-theme="dark"] .topbar{background:#101f3c;color:#9fb3c8;border-color:#1d3358}
+html[data-theme="dark"] .topbar-inner strong{color:#e6eef6}
+html[data-theme="dark"] .main-nav{background:rgba(13,25,46,.92);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+html[data-theme="dark"] .nav-tab,html[data-theme="dark"] .nav-tab.small{background:#16294d;color:#c8d8e8;border-color:#24406e}
+html[data-theme="dark"] .nav-tab.active,html[data-theme="dark"] .nav-tab.small.active{background:linear-gradient(135deg,#9ccc4f,#6fa832);color:#fff}
+html[data-theme="dark"] .how h2{color:#7cc4ec}
+html[data-theme="dark"] .how p,html[data-theme="dark"] .news-card p{color:#9db4c9}
+html[data-theme="dark"] .how-note{background:#132540;color:#c8d8e8}
+html[data-theme="dark"] .site-card{background:#152a48;color:#d7e3ee}
+html[data-theme="dark"] .site-card p{color:#9db4c9}
+html[data-theme="dark"] .site-card.green{background:linear-gradient(160deg,#7cb342,#558b2f)}
+html[data-theme="dark"] .cat-tag{background:rgba(255,255,255,.14);color:#c8d8e8}
+html[data-theme="dark"] .chip{background:#16294d;color:#c8d8e8;border-color:#24406e}
+html[data-theme="dark"] #sortSel{background:#16294d;color:#e6eef6;border-color:#24406e}
+html[data-theme="dark"] .news-card{background:#132540;border-color:#24406e;color:#d7e3ee}
+html[data-theme="dark"] .news h2,html[data-theme="dark"] .news-head h2{color:#e6eef6}
+html[data-theme="dark"] .news-nav button{background:#16294d;color:#e6eef6;border-color:#24406e}
+html[data-theme="dark"] .footer{border-color:#1d3358;color:#8aa0b4}
+html[data-theme="dark"] .modal{background:#132540;color:#d7e3ee}
+html[data-theme="dark"] .modal h3,html[data-theme="dark"] .dash-head h3,html[data-theme="dark"] .news-form h4{color:#e6eef6}
+html[data-theme="dark"] .modal input,html[data-theme="dark"] .modal textarea,html[data-theme="dark"] .modal select,html[data-theme="dark"] .sites-tools input{background:#0d1a30;color:#e6eef6;border-color:#24406e}
+html[data-theme="dark"] .modal label{color:#9db4c9}
+html[data-theme="dark"] .admin-row{border-color:#24406e}
+html[data-theme="dark"] .admin-row .ar-name{color:#e6eef6}
+html[data-theme="dark"] .stat{background:#132540;color:#9db4c9}
+html[data-theme="dark"] .stat-num{color:#e6eef6}
+html[data-theme="dark"] .dash-tabs button{background:#16294d;color:#c8d8e8;border-color:#24406e}
+html[data-theme="dark"] .dash-tabs button.active{background:var(--green-d);color:#fff}
+html[data-theme="dark"] .btn-ghost{background:transparent;color:#e6eef6;border-color:#35507a}
+html[data-theme="dark"] .viewer-head{background:#0d1a30}
+html[data-theme="dark"] .search-row input{background:#0d1a30;color:#e6eef6;border-color:#24406e}

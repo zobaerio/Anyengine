@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AnyEngine — Welcome to the World of Civil Engineering</title>
 <meta name="description" content="AnyEngine — every engineering tool in one place. Home, Civil OS, 15 free tools and News in a single hub for civil engineers.">
+<meta property="og:title" content="AnyEngine — Every Engineering Tool in One Place">
+<meta property="og:description" content="CivilOS AI plus 15 free tools for civil engineers: Photopea, iLovePDF, Desmos, GeoGebra, FLUX and more — all in one hub.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#101f3c">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230ea5d8'/%3E%3Cpath d='M8 38c14 10 34 10 48-4-10 16-30 22-48 4z' fill='%238bc34a'/%3E%3C/svg%3E">
 </head>
@@ -20,6 +24,7 @@
       <a href="#" aria-label="Facebook">f</a>
       <a href="#" class="tw" aria-label="Twitter">🐦</a>
       <a href="#" aria-label="LinkedIn">in</a>
+      <button class="search-btn" id="themeBtn" aria-label="Dark mode" title="Dark / Light mode">🌙</button>
       <button class="search-btn" id="searchBtn" aria-label="Search">🔍</button>
     </span>
   </div>
@@ -108,6 +113,23 @@
     <img class="how-img" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=900&q=80&auto=format&fit=crop" alt="Team working together in an office" loading="lazy">
     <p class="how-note">Pick any tab above — <strong>Home, Civil OS and all 15 tools</strong> — or tap a card. The website opens right here inside the hub, or in a new tab if it blocks embedding.</p>
   </div>
+  <div class="filter-bar" id="filterBar">
+    <div class="chips" id="catChips">
+      <button class="chip active" data-cat="all">All Tools</button>
+      <button class="chip" data-cat="__fav">⭐ My Favorites</button>
+      <button class="chip" data-cat="Platform">Platform</button>
+      <button class="chip" data-cat="AI Tools">AI Tools</button>
+      <button class="chip" data-cat="Design & Drawing">Design &amp; Drawing</button>
+      <button class="chip" data-cat="Images & PDF">Images &amp; PDF</button>
+      <button class="chip" data-cat="Calculators">Calculators</button>
+      <button class="chip" data-cat="Other">Other</button>
+    </div>
+    <select id="sortSel" aria-label="Sort tools">
+      <option value="default">Sort: Default</option>
+      <option value="az">Sort: A–Z</option>
+      <option value="popular">Sort: Most Visited</option>
+    </select>
+  </div>
   <div class="cards" id="siteCards" aria-live="polite"></div>
 </main>
 
@@ -134,7 +156,10 @@
 
 <footer class="footer">
   <span class="copy-trigger" id="copyTrigger" title="">© <span id="year"></span> AnyEngine — All your websites in one place.</span>
+  <span class="dev-credit">Developed by <a href="https://github.com/zobaerio" target="_blank" rel="noopener"><strong>MD Zobaer Hasan</strong></a> · Zobaerio Technologies</span>
 </footer>
+
+<button id="toTop" aria-label="Back to top" title="Back to top">↑</button>
 
 <!-- ===== Admin login modal (opens by clicking © in the footer) ===== -->
 <div class="modal-backdrop" id="loginBackdrop" hidden>
@@ -282,6 +307,16 @@
       </label>
       <label>Short description
         <textarea id="fDesc" rows="2" maxlength="140" placeholder="One line about this website…"></textarea>
+      </label>
+      <label>Category
+        <select id="fCat">
+          <option value="Platform">Platform</option>
+          <option value="AI Tools">AI Tools</option>
+          <option value="Design & Drawing">Design &amp; Drawing</option>
+          <option value="Images & PDF">Images &amp; PDF</option>
+          <option value="Calculators">Calculators</option>
+          <option value="Other">Other</option>
+        </select>
       </label>
       <label>Icon
         <select id="fIcon">

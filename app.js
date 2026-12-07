@@ -109,13 +109,26 @@
     nav.innerHTML = html;
   }
 
+  /* ---- Favorites + visit counts (personal, per browser) ---- */
+  var FAV_KEY = "yourDomainFavs.v1", VISIT_KEY = "yourDomainVisits.v1";
+  function getFavs() { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } }
+  function getVisits() { try { return JSON.parse(localStorage.getItem(VISIT_KEY)) || {}; } catch (e) { return {}; } }
+  var activeCat = "all", sortMode = "default";
+
   function renderCards(filter) {
     var sites = getSites();
+    var favs = getFavs(), visits = getVisits();
     var shown = sites.filter(function (s) { return !filter || (s.name + " " + s.title + " " + s.desc).toLowerCase().indexOf(filter) !== -1; });
-    if (!shown.length) { cardsEl.innerHTML = '<p class="empty-note">No websites match your search yet. Tap + Add Website to add one.</p>'; return; }
+    if (activeCat === "__fav") shown = shown.filter(function (s) { return favs.indexOf(s.id) !== -1; });
+    else if (activeCat !== "all") shown = shown.filter(function (s) { return (s.cat || "") === activeCat; });
+    if (sortMode === "az") shown = shown.slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
+    else if (sortMode === "popular") shown = shown.slice().sort(function (a, b) { return (visits[b.id] || 0) - (visits[a.id] || 0); });
+    if (!shown.length) { cardsEl.innerHTML = '<p class="empty-note">' + (activeCat === "__fav" ? "No favorites yet — tap the ☆ on any tool to save it here." : "No websites match your search.") + "</p>"; return; }
     cardsEl.innerHTML = shown.map(function (s, i) {
       var has = !!s.url;
+      var isFav = favs.indexOf(s.id) !== -1;
       return '<article class="site-card' + (i % 4 === 0 ? " green" : "") + '">' +
+        '<button class="fav-btn' + (isFav ? " on" : "") + '" data-fav="' + esc(s.id) + '" title="Save to favorites">' + (isFav ? "★" : "☆") + "</button>" +
         (isAdmin()
           ? '<div class="card-tools">' +
               '<button data-edit="' + esc(s.id) + '" title="Edit">✏️</button>' +
@@ -123,6 +136,7 @@
             "</div>"
           : "") +
         '<div class="icon">' + logoHtml(s, "card-logo") + '<span class="icon-fallback">' + (ICONS[s.icon] || ICONS.globe) + "</span></div>" +
+        (s.cat ? '<span class="cat-tag">' + esc(s.cat) + "</span>" : "") +
         "<h3>" + esc(s.title) + "</h3>" +
         (s.url ? '<div class="card-domain">' + esc(hostOf(s.url)) + "</div>" : "") +
         "<p>" + esc(s.desc) + "</p>" +
@@ -143,6 +157,8 @@
   }
 
   function openSite(site) {
+    var visits = getVisits(); visits[site.id] = (visits[site.id] || 0) + 1;
+    localStorage.setItem(VISIT_KEY, JSON.stringify(visits));
     activeId = site.id; renderNav(currentFilter());
     if (!site.url) { if (isAdmin()) openModal(site); return; }
     document.getElementById("viewerTitle").textContent = site.title + " — " + site.name;
@@ -183,6 +199,7 @@
     document.getElementById("fUrl").value = site ? site.url : "";
     document.getElementById("fDesc").value = site ? site.desc : "";
     document.getElementById("fIcon").value = site && ICONS[site.icon] ? site.icon : "globe";
+    document.getElementById("fCat").value = site && site.cat ? site.cat : "Other";
     err.hidden = true;
     backdrop.hidden = false;
     document.getElementById("fName").focus();
@@ -206,6 +223,7 @@
       url: url,
       desc: document.getElementById("fDesc").value.trim() || "Added from the AnyEngine hub.",
       icon: document.getElementById("fIcon").value,
+      cat: document.getElementById("fCat").value,
       custom: true, deleted: false
     });
     saveSaved(saved);
@@ -227,6 +245,16 @@
   });
   function closeViewerSilent() { viewer.hidden = true; frame.src = "about:blank"; }
   cardsEl.addEventListener("click", function (e) {
+    var fav = e.target.closest("[data-fav]");
+    if (fav) {
+      var fid = fav.getAttribute("data-fav");
+      var favs = getFavs();
+      var ix = favs.indexOf(fid);
+      if (ix === -1) favs.push(fid); else favs.splice(ix, 1);
+      localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+      renderCards(currentFilter()); scheduleReveal();
+      return;
+    }
     var open = e.target.closest("[data-open]");
     var edit = e.target.closest("[data-edit]");
     var del = e.target.closest("[data-del]");
@@ -532,6 +560,35 @@
   /* ---- News slider buttons ---- */
   document.getElementById("newsPrev").addEventListener("click", function () { document.getElementById("newsGrid").scrollBy({ left: -320, behavior: "smooth" }); });
   document.getElementById("newsNext").addEventListener("click", function () { document.getElementById("newsGrid").scrollBy({ left: 320, behavior: "smooth" }); });
+
+  /* ---- Category chips + sort ---- */
+  document.getElementById("catChips").addEventListener("click", function (e) {
+    var chip = e.target.closest("[data-cat]"); if (!chip) return;
+    activeCat = chip.getAttribute("data-cat");
+    document.querySelectorAll("#catChips .chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
+    renderCards(currentFilter()); scheduleReveal();
+    document.getElementById("siteCards").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  document.getElementById("sortSel").addEventListener("change", function () {
+    sortMode = this.value; renderCards(currentFilter()); scheduleReveal();
+  });
+
+  /* ---- Dark mode ---- */
+  var themeBtn = document.getElementById("themeBtn");
+  function applyTheme(t) {
+    if (t === "dark") { document.documentElement.setAttribute("data-theme", "dark"); themeBtn.textContent = "☀️"; }
+    else { document.documentElement.removeAttribute("data-theme"); themeBtn.textContent = "🌙"; }
+  }
+  applyTheme(localStorage.getItem("yourDomainTheme") || "light");
+  themeBtn.addEventListener("click", function () {
+    var now = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem("yourDomainTheme", now); applyTheme(now);
+  });
+
+  /* ---- Back to top ---- */
+  var toTop = document.getElementById("toTop");
+  window.addEventListener("scroll", function () { toTop.classList.toggle("show", window.scrollY > 500); }, { passive: true });
+  toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
 
   document.getElementById("year").textContent = new Date().getFullYear();
   applySettings(); renderNav(""); renderCards(""); renderNews(); applyAdminUI(); scheduleReveal();

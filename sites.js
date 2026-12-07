@@ -24,6 +24,7 @@
 window.DEFAULT_SITES = [
   {
     id: "civilos",
+    cat: "Platform",
     name: "Civil OS",
     title: "CivilOS AI",
     url: "https://civilosai.pro.bd",
@@ -33,6 +34,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "aibuildingtools",
+    cat: "AI Tools",
     name: "AI Building Tools",
     title: "AI Building Tools",
     url: "https://aibuildingtools.com",
@@ -41,6 +43,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "photopea",
+    cat: "Design & Drawing",
     name: "Photopea",
     title: "Photopea",
     url: "https://www.photopea.com",
@@ -49,6 +52,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "excalidraw",
+    cat: "Design & Drawing",
     name: "Excalidraw",
     title: "Excalidraw",
     url: "https://excalidraw.com",
@@ -57,6 +61,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "ilovepdf",
+    cat: "Images & PDF",
     name: "iLovePDF",
     title: "iLovePDF",
     url: "https://www.ilovepdf.com",
@@ -65,6 +70,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "iloveimg",
+    cat: "Images & PDF",
     name: "iLoveIMG",
     title: "iLoveIMG",
     url: "https://www.iloveimg.com",
@@ -73,6 +79,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "ai-background-remover",
+    cat: "AI Tools",
     name: "BG Remover",
     title: "AI Background Remover",
     url: "https://not-lain-background-removal.hf.space",
@@ -81,6 +88,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "desmos-calculator",
+    cat: "Calculators",
     name: "Desmos",
     title: "Desmos Calculator",
     url: "https://www.desmos.com/calculator",
@@ -89,6 +97,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "geogebra-calculator",
+    cat: "Calculators",
     name: "GeoGebra",
     title: "GeoGebra Calculator",
     url: "https://www.geogebra.org/calculator",
@@ -97,6 +106,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "calculator-net",
+    cat: "Calculators",
     name: "Calculator",
     title: "Calculator.net",
     url: "https://www.calculator.net",
@@ -105,6 +115,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "calcresource",
+    cat: "Calculators",
     name: "CalcResource",
     title: "CalcResource",
     url: "https://calcresource.com",
@@ -113,6 +124,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "unitconverters-net",
+    cat: "Calculators",
     name: "Unit Converter",
     title: "UnitConverters.net",
     url: "https://www.unitconverters.net",
@@ -121,6 +133,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "witeboard",
+    cat: "Design & Drawing",
     name: "Witeboard",
     title: "Witeboard",
     url: "https://witeboard.com",
@@ -129,6 +142,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "js-paint",
+    cat: "Design & Drawing",
     name: "JS Paint",
     title: "JS Paint",
     url: "https://jspaint.app",
@@ -137,6 +151,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "flux-image-generator",
+    cat: "AI Tools",
     name: "FLUX",
     title: "FLUX Image Generator",
     url: "https://black-forest-labs-flux-1-schnell.hf.space",
@@ -145,6 +160,7 @@ window.DEFAULT_SITES = [
   },
   {
     id: "you-com-ai-chat",
+    cat: "AI Tools",
     name: "You.com",
     title: "You.com AI Chat",
     url: "https://you.com",
