@@ -113,6 +113,34 @@
   var FAV_KEY = "yourDomainFavs.v1", VISIT_KEY = "yourDomainVisits.v1";
   function getFavs() { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } }
   function getVisits() { try { return JSON.parse(localStorage.getItem(VISIT_KEY)) || {}; } catch (e) { return {}; } }
+  function toggleFav(id) {
+    var favs = getFavs();
+    var ix = favs.indexOf(id);
+    if (ix === -1) favs.push(id); else favs.splice(ix, 1);
+    localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+  }
+
+  /* ---- Star ratings (per browser: one rating per tool) + visitor suggestions ---- */
+  var RAT_KEY = "yourDomainRatings.v1", MYRAT_KEY = "yourDomainMyRatings.v1", SUG_KEY = "yourDomainSuggestions.v1";
+  function getRatings() { try { return JSON.parse(localStorage.getItem(RAT_KEY)) || {}; } catch (e) { return {}; } }
+  function getMyRatings() { try { return JSON.parse(localStorage.getItem(MYRAT_KEY)) || {}; } catch (e) { return {}; } }
+  function getSuggestions() { try { return JSON.parse(localStorage.getItem(SUG_KEY)) || []; } catch (e) { return []; } }
+  function saveSuggestions(list) { localStorage.setItem(SUG_KEY, JSON.stringify(list)); }
+  function ratingAvg(id) {
+    var r = getRatings()[id];
+    if (!r || !r.count) return null;
+    return { avg: r.sum / r.count, count: r.count };
+  }
+  function starsText(avg) {
+    var full = Math.round(avg), out = "";
+    for (var i = 1; i <= 5; i++) out += i <= full ? "★" : "☆";
+    return out;
+  }
+  function ratingLine(id) {
+    var a = ratingAvg(id);
+    if (!a) return '<div class="card-rating"><span class="rate-empty">☆☆☆☆☆</span> <span class="rate-note">No ratings yet</span></div>';
+    return '<div class="card-rating"><span class="rate-stars-static">' + starsText(a.avg) + "</span> " + a.avg.toFixed(1) + ' <span class="rate-note">(' + a.count + (a.count === 1 ? " rating" : " ratings") + ")</span></div>";
+  }
   var activeCat = "all", sortMode = "default";
 
   function renderCards(filter) {
@@ -135,11 +163,12 @@
               '<button data-del="' + esc(s.id) + '" title="Remove">🗑️</button>' +
             "</div>"
           : "") +
-        '<div class="icon">' + logoHtml(s, "card-logo") + '<span class="icon-fallback">' + (ICONS[s.icon] || ICONS.globe) + "</span></div>" +
+        '<div class="icon" data-details="' + esc(s.id) + '">' + logoHtml(s, "card-logo") + '<span class="icon-fallback">' + (ICONS[s.icon] || ICONS.globe) + "</span></div>" +
         (s.cat ? '<span class="cat-tag">' + esc(s.cat) + "</span>" : "") +
-        "<h3>" + esc(s.title) + "</h3>" +
-        (s.url ? '<div class="card-domain">' + esc(hostOf(s.url)) + "</div>" : "") +
-        "<p>" + esc(s.desc) + "</p>" +
+        '<h3 data-details="' + esc(s.id) + '" title="Click to see details">' + esc(s.title) + "</h3>" +
+        (s.url ? '<div class="card-domain" data-details="' + esc(s.id) + '">' + esc(hostOf(s.url)) + "</div>" : "") +
+        '<p data-details="' + esc(s.id) + '">' + esc(s.desc) + "</p>" +
+        ratingLine(s.id) +
         (has
           ? '<button class="card-open" data-open="' + esc(s.id) + '">Visit Site</button>'
           : (isAdmin()
@@ -235,6 +264,107 @@
   document.getElementById("modalCancel").addEventListener("click", closeModal);
   backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
 
+  /* ---- Tool details modal + star ratings ---- */
+  var detailsBackdrop = document.getElementById("detailsBackdrop");
+  var detailsBody = document.getElementById("detailsBody");
+  var detailsSiteId = null;
+  function howToUse(s) {
+    var map = {
+      "Platform": "Open it from the hub and sign in to your account — all your projects, designs and files live inside the platform.",
+      "AI Tools": "Open the tool, describe or upload what you need, and let the AI do the heavy lifting — most of these work free with no sign-up.",
+      "Design & Drawing": "Open the canvas, sketch or edit right in your browser, then export or share your work when you're done.",
+      "Images & PDF": "Open the tool, upload your file, pick the action (merge, compress, convert, edit) and download the result.",
+      "Calculators": "Enter your numbers and check the result instantly — no sign-up, no install, works on any device.",
+      "Other": "Tap Visit Site to open it inside the hub — most tools here are free and need no sign-up."
+    };
+    return map[s.cat] || map["Other"];
+  }
+  function renderDetails() {
+    var s = getSites().filter(function (x) { return x.id === detailsSiteId; })[0];
+    if (!s) { closeDetails(); return; }
+    var isFav = getFavs().indexOf(s.id) !== -1;
+    var my = getMyRatings()[s.id];
+    var a = ratingAvg(s.id);
+    var stars = "";
+    for (var i = 1; i <= 5; i++) stars += '<button type="button" data-rate="' + i + '" class="' + (my && i <= my ? "lit" : "") + '" aria-label="Rate ' + i + ' star' + (i > 1 ? "s" : "") + '">' + (my && i <= my ? "★" : "☆") + "</button>";
+    detailsBody.innerHTML =
+      '<div class="details-logo-wrap">' + logoHtml(s, "details-logo") + '<span class="icon-fallback details-fallback">' + (ICONS[s.icon] || ICONS.globe) + "</span></div>" +
+      "<h3>" + esc(s.title) + "</h3>" +
+      (s.url ? '<a class="details-domain" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(hostOf(s.url)) + "</a>" : "") +
+      (s.cat ? '<div><span class="cat-tag">' + esc(s.cat) + "</span></div>" : "") +
+      "<p>" + esc(s.desc) + "</p>" +
+      '<div class="details-howto"><strong>How to use:</strong> ' + esc(howToUse(s)) + "</div>" +
+      '<div class="details-rating">' +
+        (a ? '<div class="rate-avg"><span class="rate-stars-static">' + starsText(a.avg) + "</span> " + a.avg.toFixed(1) + ' <span class="rate-note">(' + a.count + (a.count === 1 ? " rating" : " ratings") + ")</span></div>"
+           : '<div class="rate-avg"><span class="rate-empty">☆☆☆☆☆</span> <span class="rate-note">No ratings yet — be the first!</span></div>') +
+        '<div class="rate-stars">' + stars + "</div>" +
+        '<div class="rate-note" id="rateNote">' + (my ? "You rated this " + my + " ★ — thanks!" : "Tap a star to rate this tool (one rating per browser).") + "</div>" +
+      "</div>" +
+      '<div class="modal-actions details-actions">' +
+        '<button type="button" class="btn-ghost" id="detailsFav">' + (isFav ? "★ Favorited" : "☆ Add to Favorites") + "</button>" +
+        (s.url ? '<button type="button" class="btn-save" id="detailsVisit">Visit Site ↗</button>' : '<button type="button" class="btn-save" disabled>Coming Soon</button>') +
+      "</div>";
+    var v = document.getElementById("detailsVisit");
+    if (v) v.addEventListener("click", function () { closeDetails(); openSite(s); });
+    document.getElementById("detailsFav").addEventListener("click", function () {
+      toggleFav(s.id); renderDetails(); renderCards(currentFilter()); scheduleReveal();
+    });
+  }
+  function openDetails(site) { detailsSiteId = site.id; renderDetails(); detailsBackdrop.hidden = false; }
+  function closeDetails() { detailsBackdrop.hidden = true; detailsSiteId = null; }
+  function rateSite(id, n) {
+    if (!id || n < 1 || n > 5) return;
+    var mine = getMyRatings();
+    if (mine[id]) {
+      var note = document.getElementById("rateNote");
+      if (note) note.textContent = "You already rated this tool " + mine[id] + " ★.";
+      return;
+    }
+    mine[id] = n; localStorage.setItem(MYRAT_KEY, JSON.stringify(mine));
+    var all = getRatings(); var r = all[id] || { sum: 0, count: 0 };
+    r.sum += n; r.count += 1; all[id] = r;
+    localStorage.setItem(RAT_KEY, JSON.stringify(all));
+    renderDetails(); renderCards(currentFilter()); scheduleReveal();
+  }
+  detailsBody.addEventListener("click", function (e) {
+    var r = e.target.closest("[data-rate]");
+    if (r) { rateSite(detailsSiteId, parseInt(r.getAttribute("data-rate"), 10)); }
+  });
+  document.getElementById("detailsClose").addEventListener("click", closeDetails);
+  detailsBackdrop.addEventListener("click", function (e) { if (e.target === detailsBackdrop) closeDetails(); });
+
+  /* ---- Suggest a Tool (public; admin approves in the panel) ---- */
+  var suggestBackdrop = document.getElementById("suggestBackdrop");
+  function openSuggest() {
+    document.getElementById("suggestError").hidden = true;
+    document.getElementById("suggestOk").hidden = true;
+    suggestBackdrop.hidden = false;
+    document.getElementById("sgName").focus();
+  }
+  function closeSuggest() { suggestBackdrop.hidden = true; }
+  document.getElementById("suggestBtn").addEventListener("click", openSuggest);
+  document.getElementById("suggestCancel").addEventListener("click", closeSuggest);
+  suggestBackdrop.addEventListener("click", function (e) { if (e.target === suggestBackdrop) closeSuggest(); });
+  document.getElementById("suggestForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("sgName").value.trim();
+    var url = normUrl(document.getElementById("sgUrl").value);
+    var why = document.getElementById("sgWhy").value.trim();
+    var err = document.getElementById("suggestError");
+    if (!name || !url || !/^https?:\/\/[^\s.]+\.[^\s]+/i.test(url) || !why) {
+      err.textContent = "Please fill in the tool name, a valid link and why it is useful.";
+      err.hidden = false; return;
+    }
+    var list = getSuggestions();
+    list.unshift({ id: "sug-" + Date.now().toString(36), name: name, url: url, why: why, date: new Date().toISOString() });
+    saveSuggestions(list);
+    document.getElementById("suggestForm").reset();
+    err.hidden = true;
+    var ok = document.getElementById("suggestOk");
+    ok.textContent = "Thanks! Your suggestion was sent to the admin for review.";
+    ok.hidden = false;
+  });
+
   /* ---- Events ---- */
   nav.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
@@ -261,6 +391,7 @@
     if (open) { var s1 = getSites().filter(function (x) { return x.id === open.getAttribute("data-open"); })[0]; if (s1) openSite(s1); }
     else if (del) { doDelete(del.getAttribute("data-del")); }
     else if (edit) { var s2 = getSites().filter(function (x) { return x.id === edit.getAttribute("data-edit"); })[0]; if (s2) openModal(s2); }
+    else { var det = e.target.closest("[data-details]"); if (det) { var s3 = getSites().filter(function (x) { return x.id === det.getAttribute("data-details"); })[0]; if (s3) openDetails(s3); } }
   });
   document.getElementById("viewerClose").addEventListener("click", closeViewer);
   document.getElementById("addBtnTop").addEventListener("click", function () { openModal(null); });
@@ -271,7 +402,7 @@
     if (!row.hidden) document.getElementById("searchInput").focus();
   });
   document.getElementById("searchInput").addEventListener("input", applyFilter);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); closeDetails(); closeSuggest(); } });
 
   /* ---- Admin login + full Admin Panel dashboard (opened from the © footer line) ---- */
   var loginBackdrop = document.getElementById("loginBackdrop");
@@ -290,6 +421,24 @@
     document.getElementById("statLive").textContent = sites.filter(function (s) { return !!s.url; }).length;
     document.getElementById("statEmpty").textContent = sites.filter(function (s) { return !s.url; }).length;
     document.getElementById("statNews").textContent = getNews().length;
+    updateSuggBadge();
+  }
+  function updateSuggBadge() {
+    var n = getSuggestions().length;
+    var b = document.getElementById("suggBadge");
+    b.hidden = n === 0; b.textContent = n;
+    var st = document.getElementById("statSugg"); if (st) st.textContent = n;
+  }
+  function renderSuggestions() {
+    var list = getSuggestions();
+    document.getElementById("suggList").innerHTML = list.map(function (g) {
+      var d = new Date(g.date);
+      return '<div class="admin-row"><div class="ar-main"><div class="ar-name">' + esc(g.name) + '</div><div class="ar-url">' + esc(g.url) + "</div>" +
+        '<div class="ar-why">“' + esc(g.why) + '”</div><div class="ar-url">' + esc(isNaN(d.getTime()) ? "" : d.toLocaleString()) + "</div></div>" +
+        '<button data-sugg-approve="' + esc(g.id) + '">✅ Approve</button>' +
+        '<button class="ar-del" data-sugg-dismiss="' + esc(g.id) + '">Dismiss</button></div>';
+    }).join("") || '<p class="empty-note">No pending suggestions.</p>';
+    updateSuggBadge();
   }
   function renderAdminList() {
     var q = (document.getElementById("adminSearch").value || "").trim().toLowerCase();
@@ -342,6 +491,7 @@
     document.querySelectorAll(".dash-page").forEach(function (p) { p.hidden = p.getAttribute("data-page") !== name; });
     if (name === "dash") renderStats();
     if (name === "sites") renderAdminList();
+    if (name === "suggest") renderSuggestions();
     if (name === "news") renderNewsList();
     if (name === "log") renderLog();
     if (name === "settings") fillSettingsForm();
@@ -364,7 +514,7 @@
     saveSaved(saved); addLog("Removed website: " + s.name); applyFilter(); renderAdminList(); renderStats();
   }
   function downloadBackup() {
-    var data = { sites: loadSaved(), settings: getSettings(), news: getNews(), log: getLog(), exportedAt: new Date().toISOString() };
+    var data = { sites: loadSaved(), settings: getSettings(), news: getNews(), suggestions: getSuggestions(), log: getLog(), exportedAt: new Date().toISOString() };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "anyengine-backup.json"; a.click();
@@ -399,6 +549,26 @@
   document.getElementById("qaExport").addEventListener("click", downloadBackup);
   document.getElementById("qaLogout").addEventListener("click", doLogout);
   document.getElementById("adminSearch").addEventListener("input", renderAdminList);
+  document.getElementById("suggList").addEventListener("click", function (e) {
+    var ap = e.target.closest("[data-sugg-approve]");
+    var dm = e.target.closest("[data-sugg-dismiss]");
+    if (!ap && !dm) return;
+    var id = ap ? ap.getAttribute("data-sugg-approve") : dm.getAttribute("data-sugg-dismiss");
+    var list = getSuggestions();
+    var g = list.filter(function (x) { return x.id === id; })[0];
+    if (!g) return;
+    if (ap) {
+      var saved = loadSaved();
+      var sid = "sugg-" + Date.now().toString(36);
+      saved[sid] = { id: sid, name: g.name, title: g.name, url: g.url, desc: g.why, icon: "globe", cat: "Other", custom: true, deleted: false };
+      saveSaved(saved);
+      addLog("Approved suggestion: " + g.name + " (" + g.url + ")");
+    } else {
+      addLog("Dismissed suggestion: " + g.name);
+    }
+    saveSuggestions(list.filter(function (x) { return x.id !== id; }));
+    renderSuggestions(); renderStats(); applyFilter();
+  });
   document.getElementById("adminList").addEventListener("click", function (e) {
     var ed = e.target.closest("[data-admin-edit]");
     var dl = e.target.closest("[data-admin-del]");
@@ -482,6 +652,7 @@
         if (data.sites) localStorage.setItem(LS_KEY, JSON.stringify(data.sites));
         if (data.settings) localStorage.setItem(SET_KEY, JSON.stringify(data.settings));
         if (Array.isArray(data.news)) saveNews(data.news);
+        if (Array.isArray(data.suggestions)) saveSuggestions(data.suggestions);
         addLog("Imported a backup");
         applySettings(); applyFilter(); renderNews(); renderAdminList(); renderStats();
         alert("Backup imported and applied.");
@@ -492,7 +663,7 @@
   });
   document.getElementById("bkReset").addEventListener("click", function () {
     if (!confirm("Reset EVERYTHING to the original defaults? All admin changes in this browser will be removed.")) return;
-    [LS_KEY, SET_KEY, NEWS_KEY, LOG_KEY].forEach(function (k) { localStorage.removeItem(k); });
+    [LS_KEY, SET_KEY, NEWS_KEY, LOG_KEY, SUG_KEY].forEach(function (k) { localStorage.removeItem(k); });
     applySettings(); applyFilter(); renderNews(); showTab("dash");
     alert("Reset done — the site is back to its original defaults.");
   });

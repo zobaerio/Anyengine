@@ -111,7 +111,7 @@
     <h2>LOREM IPSUM DOLOR SIT AMET</h2>
     <p>Lorem ipsum dolor sit amet consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
     <img class="how-img" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=900&q=80&auto=format&fit=crop" alt="Team working together in an office" loading="lazy">
-    <p class="how-note">Pick any tab above — <strong>Home, Civil OS and all 15 tools</strong> — or tap a card. The website opens right here inside the hub, or in a new tab if it blocks embedding.</p>
+    <p class="how-note">Pick any tab above — <strong>Home, Civil OS and all 15 tools</strong> — or tap a card title for details and ratings. The <strong>Visit Site</strong> button opens the website right here inside the hub, or in a new tab if it blocks embedding.</p>
   </div>
   <div class="filter-bar" id="filterBar">
     <div class="chips" id="catChips">
@@ -129,6 +129,7 @@
       <option value="az">Sort: A–Z</option>
       <option value="popular">Sort: Most Visited</option>
     </select>
+    <button class="btn-suggest" id="suggestBtn" type="button">💡 Suggest a Tool</button>
   </div>
   <div class="cards" id="siteCards" aria-live="polite"></div>
 </main>
@@ -188,6 +189,7 @@
     <div class="dash-tabs" id="dashTabs">
       <button data-tab="dash" class="active">📊 Dashboard</button>
       <button data-tab="sites">🌐 Websites</button>
+      <button data-tab="suggest">💡 Suggestions <span class="tab-badge" id="suggBadge" hidden>0</span></button>
       <button data-tab="settings">⚙️ Site Settings</button>
       <button data-tab="news">📰 News</button>
       <button data-tab="backup">💾 Backup</button>
@@ -202,6 +204,7 @@
         <div class="stat"><span class="stat-num" id="statLive">0</span><span>With Links</span></div>
         <div class="stat"><span class="stat-num" id="statEmpty">0</span><span>Without Links</span></div>
         <div class="stat"><span class="stat-num" id="statNews">0</span><span>News Items</span></div>
+        <div class="stat"><span class="stat-num" id="statSugg">0</span><span>Pending Suggestions</span></div>
       </div>
       <div class="quick-actions">
         <button class="btn-save" id="qaAdd">+ Add Website</button>
@@ -209,7 +212,7 @@
         <button class="btn-ghost" id="qaExport">💾 Download Backup</button>
         <button class="btn-ghost" id="qaLogout">Logout</button>
       </div>
-      <p class="panel-note">Everything is managed from here: websites, site settings, news, backup and security. Changes save in this browser — use Backup → Copy Site List and send it to make changes permanent for everyone.</p>
+      <p class="panel-note">Everything is managed from here: websites, visitor suggestions, site settings, news, backup and security. Changes save in this browser — use Backup → Copy Site List and send it to make changes permanent for everyone.</p>
     </div>
 
     <!-- Websites -->
@@ -219,6 +222,12 @@
         <button type="button" class="btn-save" id="panelAdd">+ Add Website</button>
       </div>
       <div class="admin-list" id="adminList"></div>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="dash-page" data-page="suggest" hidden>
+      <p class="panel-note">Tools visitors suggested. Approve to add one to the hub, or dismiss it. Suggestions never appear on the public site until approved here.</p>
+      <div class="admin-list" id="suggList"></div>
     </div>
 
     <!-- Site Settings -->
@@ -264,7 +273,7 @@
         <label class="btn-ghost file-label">⬆️ Import Backup <input type="file" id="bkImport" accept=".json,application/json" hidden></label>
         <button class="btn-ghost danger" id="bkReset">🗑️ Reset Everything to Defaults</button>
       </div>
-      <p class="panel-note">Backup includes websites, settings, news and the activity log from this browser. Import restores them here. Reset removes all admin changes from this browser and restores the original site.</p>
+      <p class="panel-note">Backup includes websites, settings, news, suggestions and the activity log from this browser. Import restores them here. Reset removes all admin changes from this browser and restores the original site.</p>
     </div>
 
     <!-- Activity Log -->
@@ -336,6 +345,39 @@
       <div class="modal-actions">
         <button type="button" class="btn-ghost" id="modalCancel">Cancel</button>
         <button type="submit" class="btn-save">Save Website</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Tool details modal ===== -->
+<div class="modal-backdrop" id="detailsBackdrop" hidden>
+  <div class="modal details-modal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+    <button type="button" class="details-close" id="detailsClose" aria-label="Close">✕</button>
+    <div class="details-body" id="detailsBody"></div>
+  </div>
+</div>
+
+<!-- ===== Suggest a Tool modal ===== -->
+<div class="modal-backdrop" id="suggestBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="suggestTitle">
+    <h3 id="suggestTitle">💡 Suggest a Tool</h3>
+    <p class="panel-note">Know a useful free tool for engineers? Send it here — the admin reviews every suggestion before it appears on the hub.</p>
+    <form id="suggestForm">
+      <label>Tool name *
+        <input id="sgName" required maxlength="48" placeholder="e.g. SketchUp Free">
+      </label>
+      <label>Website link (URL) *
+        <input id="sgUrl" required type="text" inputmode="url" placeholder="https://example.com">
+      </label>
+      <label>Why is it useful? *
+        <textarea id="sgWhy" rows="3" maxlength="200" required placeholder="One or two lines — what does it do, and who is it for?"></textarea>
+      </label>
+      <p class="form-error" id="suggestError" hidden></p>
+      <p class="form-ok" id="suggestOk" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="suggestCancel">Cancel</button>
+        <button type="submit" class="btn-save">Send Suggestion</button>
       </div>
     </form>
   </div>
