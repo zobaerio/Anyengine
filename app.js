@@ -6,6 +6,13 @@
 (function () {
   "use strict";
   var LS_KEY = "yourDomainSites.v1";
+  /* ===== ADMIN =====
+     Only the admin can add / edit / remove websites.
+     Open the admin login by clicking the © line in the footer.
+     Change the password here (then push) — note this is a light
+     lock for a static page, not bank-grade security. */
+  var ADMIN_PASSWORD = "admin123";
+  function isAdmin() { return sessionStorage.getItem("yourDomainAdmin") === "1"; }
   var ICONS = { people: "👥", gear: "⚙️", browser: "🖥️", rocket: "🚀", chart: "📊", home: "🏠", money: "💰", book: "📘", globe: "🌐", star: "⭐" };
 
   function loadSaved() {
@@ -61,16 +68,20 @@
     cardsEl.innerHTML = shown.map(function (s, i) {
       var has = !!s.url;
       return '<article class="site-card' + (i % 4 === 0 ? " green" : "") + '">' +
-        '<div class="card-tools">' +
-          '<button data-edit="' + esc(s.id) + '" title="Edit">✏️</button>' +
-          (s.custom ? '<button data-del="' + esc(s.id) + '" title="Remove">🗑️</button>' : "") +
-        "</div>" +
+        (isAdmin()
+          ? '<div class="card-tools">' +
+              '<button data-edit="' + esc(s.id) + '" title="Edit">✏️</button>' +
+              '<button data-del="' + esc(s.id) + '" title="Remove">🗑️</button>' +
+            "</div>"
+          : "") +
         '<div class="icon">' + (ICONS[s.icon] || ICONS.globe) + "</div>" +
         "<h3>" + esc(s.title) + " <small>(" + esc(s.name) + ")</small></h3>" +
         "<p>" + esc(s.desc) + "</p>" +
         (has
           ? '<button class="card-open" data-open="' + esc(s.id) + '">Visit Site</button>'
-          : '<button class="card-open" data-edit="' + esc(s.id) + '">+ Add Link</button>') +
+          : (isAdmin()
+              ? '<button class="card-open" data-edit="' + esc(s.id) + '">+ Add Link</button>'
+              : '<button class="card-open disabled" disabled>Coming Soon</button>')) +
         "</article>";
     }).join("");
   }
@@ -83,7 +94,7 @@
 
   function openSite(site) {
     activeId = site.id; renderNav(currentFilter());
-    if (!site.url) { openModal(site); return; }
+    if (!site.url) { if (isAdmin()) openModal(site); return; }
     document.getElementById("viewerTitle").textContent = site.title + " — " + site.name;
     var urlEl = document.getElementById("viewerUrl");
     urlEl.textContent = site.url; urlEl.href = site.url;
@@ -114,6 +125,7 @@
   var form = document.getElementById("siteForm");
   var err = document.getElementById("formError");
   function openModal(site) {
+    if (!isAdmin()) { openLogin(); return; }
     editingId = site ? site.id : null;
     document.getElementById("modalTitle").textContent = site ? "Edit Website" : "Add a Website";
     document.getElementById("fName").value = site ? site.name : "";
@@ -190,6 +202,74 @@
   document.getElementById("searchInput").addEventListener("input", applyFilter);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); } });
 
+  /* ---- Admin login + panel (opened from the © footer line) ---- */
+  var loginBackdrop = document.getElementById("loginBackdrop");
+  var panelBackdrop = document.getElementById("panelBackdrop");
+  function openLogin() {
+    document.getElementById("loginError").hidden = true;
+    document.getElementById("loginPass").value = "";
+    loginBackdrop.hidden = false;
+    document.getElementById("loginPass").focus();
+  }
+  function closeLogin() { loginBackdrop.hidden = true; }
+  function renderAdminList() {
+    document.getElementById("adminList").innerHTML = getSites().map(function (s) {
+      return '<div class="admin-row"><span class="ar-icon">' + (ICONS[s.icon] || ICONS.globe) + "</span>" +
+        '<div class="ar-main"><div class="ar-name">' + esc(s.name) + " — " + esc(s.title) + "</div>" +
+        '<div class="ar-url">' + esc(s.url || "No link yet") + "</div></div>" +
+        '<button data-admin-edit="' + esc(s.id) + '">✏️ Edit</button>' +
+        '<button class="ar-del" data-admin-del="' + esc(s.id) + '">🗑️ Remove</button></div>';
+    }).join("") || '<p class="empty-note">No websites yet.</p>';
+  }
+  function openPanel() { renderAdminList(); panelBackdrop.hidden = false; }
+  function closePanel() { panelBackdrop.hidden = true; }
+  function applyAdminUI() {
+    document.getElementById("adminBar").hidden = !isAdmin();
+    document.getElementById("addBtnTop").hidden = !isAdmin();
+    renderCards(currentFilter());
+  }
+  function doDelete(id) {
+    if (!isAdmin()) return;
+    var s = getSites().filter(function (x) { return x.id === id; })[0];
+    if (!s || !confirm("Remove " + s.name + " from the hub?")) return;
+    var saved = loadSaved();
+    var isDefault = (window.DEFAULT_SITES || []).some(function (d) { return d.id === id; });
+    if (isDefault) { saved[id] = Object.assign({}, saved[id] || {}, { id: id, deleted: true }); }
+    else { delete saved[id]; }
+    saveSaved(saved); applyFilter(); renderAdminList();
+  }
+  document.getElementById("copyTrigger").addEventListener("click", function () {
+    if (isAdmin()) openPanel(); else openLogin();
+  });
+  document.getElementById("loginCancel").addEventListener("click", closeLogin);
+  loginBackdrop.addEventListener("click", function (e) { if (e.target === loginBackdrop) closeLogin(); });
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (document.getElementById("loginPass").value === ADMIN_PASSWORD) {
+      sessionStorage.setItem("yourDomainAdmin", "1");
+      closeLogin(); applyAdminUI(); openPanel();
+    } else {
+      document.getElementById("loginError").hidden = false;
+    }
+  });
+  document.getElementById("panelClose").addEventListener("click", closePanel);
+  panelBackdrop.addEventListener("click", function (e) { if (e.target === panelBackdrop) closePanel(); });
+  document.getElementById("panelAdd").addEventListener("click", function () { closePanel(); openModal(null); });
+  document.getElementById("adminList").addEventListener("click", function (e) {
+    var ed = e.target.closest("[data-admin-edit]");
+    var dl = e.target.closest("[data-admin-del]");
+    if (ed) { var s = getSites().filter(function (x) { return x.id === ed.getAttribute("data-admin-edit"); })[0]; closePanel(); if (s) openModal(s); }
+    else if (dl) { doDelete(dl.getAttribute("data-admin-del")); }
+  });
+  document.getElementById("logoutBtn").addEventListener("click", function () {
+    sessionStorage.removeItem("yourDomainAdmin"); closePanel(); applyAdminUI();
+  });
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var text = JSON.stringify(getSites().map(function (s) { return { id: s.id, name: s.name, title: s.title, url: s.url, desc: s.desc, icon: s.icon }; }), null, 2);
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { alert("Site list copied. Send it to make these sites permanent for everyone."); });
+    else prompt("Copy the site list:", text);
+  });
+
   document.getElementById("year").textContent = new Date().getFullYear();
-  renderNav(""); renderCards(""); renderNews();
+  renderNav(""); renderCards(""); renderNews(); applyAdminUI();
 })();

@@ -98,6 +98,22 @@ button{font:inherit;cursor:pointer}
 
 /* Footer */
 .footer{border-top:1px solid #e2ebf1;padding:18px 16px;display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;max-width:1200px;margin:0 auto}
+.copy-trigger{cursor:pointer;user-select:none}
+.copy-trigger:active{color:var(--navy)}
+
+/* Admin */
+.admin-bar{max-width:1200px;margin:0 auto 4px;padding:12px 16px;background:var(--navy);color:#fff;border-radius:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.btn-ghost.light{background:transparent;color:#fff;border-color:#5b7186}
+.modal.wide{max-width:620px}
+.panel-note{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 14px}
+.admin-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:46vh;overflow:auto}
+.admin-row{display:flex;align-items:center;gap:10px;border:1px solid #e2ebf1;border-radius:9px;padding:9px 12px}
+.admin-row .ar-icon{font-size:20px}
+.admin-row .ar-main{flex:1;min-width:0}
+.admin-row .ar-name{font-weight:700;color:var(--navy);font-size:14px}
+.admin-row .ar-url{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-row button{border:1px solid #cbd9e2;background:#fff;border-radius:6px;font-size:12px;padding:5px 9px;font-weight:700}
+.admin-row button.ar-del{border-color:#e5b4b4;color:#c0392b}
 
 /* Modal */
 .modal-backdrop{position:fixed;inset:0;background:rgba(13,26,48,.6);display:grid;place-items:center;z-index:50;padding:16px}

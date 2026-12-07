@@ -9,10 +9,16 @@ A website hub built exactly like the design photo: one page where **any website 
 - **HOW IT WORKS** section with a photo and cards: **Title 1 (Web 1), Title 2 (Web 2), Title 3 (Web 3), Title 4 (Web 4)** — plus Web 5–Web 9 cards
 - News section at the bottom
 
-## How to add a website
-**Easy way (no code):** open the page → tap **+ Add Website** → give a tab name and paste the link → Save. The site appears in the top tabs and cards immediately, and opens inside the hub when clicked (sites that block embedding get a big “Open Website” button instead).
+## How to add a website — ADMIN ONLY
+Visitors cannot add or remove websites. Only the admin can:
 
-**Permanent way (for everyone):** edit `sites.js` — add one entry to `DEFAULT_SITES` with `name`, `title`, `url`, `desc`, `icon` — then commit and push.
+1. Scroll to the footer and **click the © line** → the hidden **Admin Login** opens
+2. Enter the admin password (set as `ADMIN_PASSWORD` in `app.js` — change it there and push)
+3. The **Admin Panel** opens: **+ Add Website**, **✏️ Edit** and **🗑️ Remove** for every site, plus an Admin bar with Logout
+
+Admin changes save in the admin's own browser. **Permanent way (for everyone):** edit `sites.js` — add one entry to `DEFAULT_SITES` with `name`, `title`, `url`, `desc`, `icon` — then commit and push. (The Admin Panel's “Copy Site List” button copies the current list to send for a permanent update.)
+
+Note: a static GitHub Pages site has no server, so the password is a light lock, not strong security.
 
 ## Run it
 No build step. Just open `index.html`, or publish with GitHub Pages:
