@@ -3,6 +3,7 @@
   --blue:#1e9bd8; --ink:#243b53; --muted:#627d98; --bg:#f4f7fa; --card:#eef6fb;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:#fff}
 a{color:var(--blue);text-decoration:none}
