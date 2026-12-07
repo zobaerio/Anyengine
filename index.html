@@ -163,30 +163,37 @@
 <button id="toTop" aria-label="Back to top" title="Back to top">↑</button>
 
 <!-- ===== Admin login modal (opens by clicking © in the footer) ===== -->
-<div class="modal-backdrop" id="loginBackdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+<section class="page-view login-page" id="loginPage" hidden>
+  <div class="login-card">
+    <div class="login-badge">🔐</div>
     <h3 id="loginTitle">Admin Login</h3>
+    <p class="login-sub">Enter the admin password to manage AnyEngine.</p>
     <form id="loginForm">
       <label>Admin password *
         <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Enter admin password">
       </label>
       <p class="form-error" id="loginError" hidden>Wrong password. Try again.</p>
       <div class="modal-actions">
-        <button type="button" class="btn-ghost" id="loginCancel">Cancel</button>
+        <button type="button" class="btn-ghost" id="loginCancel">← Back to Site</button>
         <button type="submit" class="btn-save">Login</button>
       </div>
     </form>
   </div>
-</div>
+</section>
 
 <!-- ===== Admin Panel (full dashboard) ===== -->
-<div class="modal-backdrop" id="panelBackdrop" hidden>
-  <div class="modal dashboard" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
-    <div class="dash-head">
-      <h3 id="panelTitle">🔐 Admin Panel</h3>
-      <button type="button" class="btn-ghost" id="panelClose">✕ Close</button>
+<section class="page-view admin-page" id="adminPage" hidden>
+  <div class="admin-topbar">
+    <div class="admin-brand">🔐 <span>AnyEngine <strong>Admin</strong></span></div>
+    <div class="admin-top-actions">
+      <button type="button" class="btn-ghost light" id="panelViewSite">👁️ View Site</button>
+      <button type="button" class="btn-ghost light" id="panelLogoutTop">Logout</button>
+      <button type="button" class="btn-save" id="panelClose">← Back to Site</button>
     </div>
-    <div class="dash-tabs" id="dashTabs">
+  </div>
+  <div class="admin-layout">
+    <aside class="admin-side">
+    <nav class="dash-tabs" id="dashTabs">
       <button data-tab="dash" class="active">📊 Dashboard</button>
       <button data-tab="sites">🌐 Websites</button>
       <button data-tab="suggest">💡 Suggestions <span class="tab-badge" id="suggBadge" hidden>0</span></button>
@@ -195,7 +202,9 @@
       <button data-tab="backup">💾 Backup</button>
       <button data-tab="log">📝 Activity Log</button>
       <button data-tab="security">🔑 Security</button>
-    </div>
+    </nav>
+    </aside>
+    <div class="admin-main">
 
     <!-- Dashboard -->
     <div class="dash-page" data-page="dash">
@@ -297,14 +306,10 @@
         </div>
       </form>
     </div>
-  </div>
-</div>
-
-<!-- ===== Add / Edit website modal ===== -->
-<div class="modal-backdrop" id="modalBackdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h3 id="modalTitle">Add a Website</h3>
-    <form id="siteForm">
+    <!-- Add / Edit website (page inside Admin Panel) -->
+    <div class="dash-page" data-page="siteform" hidden>
+      <div class="form-head"><button type="button" class="btn-ghost" id="formBack">← All Websites</button><h3 id="modalTitle">Add a Website</h3></div>
+      <form id="siteForm">
       <label>Tab name *
         <input id="fName" required maxlength="24" placeholder="e.g. Web 10 or My Shop">
       </label>
@@ -347,8 +352,10 @@
         <button type="submit" class="btn-save">Save Website</button>
       </div>
     </form>
+    </div>
+    </div>
   </div>
-</div>
+</section>
 
 <!-- ===== Tool details modal ===== -->
 <div class="modal-backdrop" id="detailsBackdrop" hidden>

@@ -216,7 +216,6 @@
   function applyFilter() { var f = currentFilter(); renderNav(f); renderCards(f); scheduleReveal(); }
 
   /* ---- Modal: add / edit ---- */
-  var backdrop = document.getElementById("modalBackdrop");
   var form = document.getElementById("siteForm");
   var err = document.getElementById("formError");
   function openModal(site) {
@@ -230,10 +229,11 @@
     document.getElementById("fIcon").value = site && ICONS[site.icon] ? site.icon : "globe";
     document.getElementById("fCat").value = site && site.cat ? site.cat : "Other";
     err.hidden = true;
-    backdrop.hidden = false;
+    showView("admin");
+    showTab("siteform");
     document.getElementById("fName").focus();
   }
-  function closeModal() { backdrop.hidden = true; editingId = null; }
+  function closeModal() { editingId = null; if (!document.getElementById("adminPage").hidden) showTab("sites"); }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var name = document.getElementById("fName").value.trim();
@@ -257,12 +257,9 @@
     });
     saveSaved(saved);
     addLog((editingId ? "Edited website: " : "Added website: ") + name + " (" + url + ")");
-    closeModal(); applyFilter(); renderAdminList(); renderStats();
-    var sites = getSites(); var s = sites.filter(function (x) { return x.id === id; })[0];
-    if (s) openSite(s);
+    applyFilter(); renderAdminList(); renderStats(); closeModal();
   });
   document.getElementById("modalCancel").addEventListener("click", closeModal);
-  backdrop.addEventListener("click", function (e) { if (e.target === backdrop) closeModal(); });
 
   /* ---- Tool details modal + star ratings ---- */
   var detailsBackdrop = document.getElementById("detailsBackdrop");
@@ -402,18 +399,32 @@
     if (!row.hidden) document.getElementById("searchInput").focus();
   });
   document.getElementById("searchInput").addEventListener("input", applyFilter);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); closeDetails(); closeSuggest(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var sf = document.querySelector('[data-page="siteform"]'); if (sf && !sf.hidden) closeModal(); closeDetails(); closeSuggest(); } });
 
   /* ---- Admin login + full Admin Panel dashboard (opened from the © footer line) ---- */
-  var loginBackdrop = document.getElementById("loginBackdrop");
-  var panelBackdrop = document.getElementById("panelBackdrop");
+  var pageHiddenEls = [];
+  function showView(name) {
+    pageHiddenEls.forEach(function (el) { el.hidden = false; });
+    pageHiddenEls = [];
+    document.getElementById("loginPage").hidden = name !== "login";
+    document.getElementById("adminPage").hidden = name !== "admin";
+    if (name !== "public") {
+      document.querySelectorAll("body > *").forEach(function (el) {
+        if (el.classList.contains("page-view") || el.classList.contains("modal-backdrop") || el.tagName === "SCRIPT") return;
+        if (!el.hidden) { el.hidden = true; pageHiddenEls.push(el); }
+      });
+    }
+    window.scrollTo(0, 0);
+    if (name === "admin") { try { history.replaceState(null, "", "#admin"); } catch (e) {} }
+    else if (location.hash === "#admin") { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  }
   function openLogin() {
     document.getElementById("loginError").hidden = true;
     document.getElementById("loginPass").value = "";
-    loginBackdrop.hidden = false;
+    showView("login");
     document.getElementById("loginPass").focus();
   }
-  function closeLogin() { loginBackdrop.hidden = true; }
+  function closeLogin() { showView("public"); }
 
   function renderStats() {
     var sites = getSites();
@@ -487,7 +498,8 @@
     document.getElementById("sHeroText").value = st.heroText || "";
   }
   function showTab(name) {
-    document.querySelectorAll("#dashTabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === name); });
+    var activeName = name === "siteform" ? "sites" : name;
+    document.querySelectorAll("#dashTabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === activeName); });
     document.querySelectorAll(".dash-page").forEach(function (p) { p.hidden = p.getAttribute("data-page") !== name; });
     if (name === "dash") renderStats();
     if (name === "sites") renderAdminList();
@@ -496,8 +508,8 @@
     if (name === "log") renderLog();
     if (name === "settings") fillSettingsForm();
   }
-  function openPanel() { panelBackdrop.hidden = false; showTab("dash"); }
-  function closePanel() { panelBackdrop.hidden = true; }
+  function openPanel() { showView("admin"); showTab("dash"); }
+  function closePanel() { showView("public"); }
   function applyAdminUI() {
     document.getElementById("adminBar").hidden = !isAdmin();
     document.getElementById("addBtnTop").hidden = !isAdmin();
@@ -527,7 +539,6 @@
     if (isAdmin()) openPanel(); else openLogin();
   });
   document.getElementById("loginCancel").addEventListener("click", closeLogin);
-  loginBackdrop.addEventListener("click", function (e) { if (e.target === loginBackdrop) closeLogin(); });
   document.getElementById("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if (document.getElementById("loginPass").value === effectivePassword()) {
@@ -539,12 +550,14 @@
     }
   });
   document.getElementById("panelClose").addEventListener("click", closePanel);
-  panelBackdrop.addEventListener("click", function (e) { if (e.target === panelBackdrop) closePanel(); });
+  document.getElementById("panelViewSite").addEventListener("click", closePanel);
+  document.getElementById("panelLogoutTop").addEventListener("click", doLogout);
+  document.getElementById("formBack").addEventListener("click", closeModal);
   document.getElementById("dashTabs").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-tab]"); if (b) showTab(b.getAttribute("data-tab"));
   });
-  document.getElementById("panelAdd").addEventListener("click", function () { closePanel(); openModal(null); });
-  document.getElementById("qaAdd").addEventListener("click", function () { closePanel(); openModal(null); });
+  document.getElementById("panelAdd").addEventListener("click", function () { openModal(null); });
+  document.getElementById("qaAdd").addEventListener("click", function () { openModal(null); });
   document.getElementById("qaView").addEventListener("click", closePanel);
   document.getElementById("qaExport").addEventListener("click", downloadBackup);
   document.getElementById("qaLogout").addEventListener("click", doLogout);
@@ -574,7 +587,7 @@
     var dl = e.target.closest("[data-admin-del]");
     var up = e.target.closest("[data-admin-up]");
     var dn = e.target.closest("[data-admin-down]");
-    if (ed) { var s = getSites().filter(function (x) { return x.id === ed.getAttribute("data-admin-edit"); })[0]; closePanel(); if (s) openModal(s); }
+    if (ed) { var s = getSites().filter(function (x) { return x.id === ed.getAttribute("data-admin-edit"); })[0]; if (s) openModal(s); }
     else if (dl) { doDelete(dl.getAttribute("data-admin-del")); }
     else if (up) { moveSite(up.getAttribute("data-admin-up"), -1); }
     else if (dn) { moveSite(dn.getAttribute("data-admin-down"), 1); }
@@ -763,4 +776,5 @@
 
   document.getElementById("year").textContent = new Date().getFullYear();
   applySettings(); renderNav(""); renderCards(""); renderNews(); applyAdminUI(); scheduleReveal();
+  if (location.hash === "#admin" && isAdmin()) openPanel();
 })();
