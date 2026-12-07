@@ -4,16 +4,22 @@
    HOW TO ADD A WEBSITE PERMANENTLY (for everyone):
    Add one entry to the list below, commit, and push.
    - id:    unique, no spaces (e.g. "web10")
-   - name:  label shown in the nav tab + card (e.g. "Web 10")
-   - title: card heading
+   - name:  short label shown in the nav tab
+   - title: full card heading
    - url:   full address, must start with https://
-   - desc:  one short line shown on the card
-   - icon:  one of: people, gear, browser, rocket, chart, home,
+   - desc:  description shown on the card
+   - icon:  fallback emoji icon if the site logo cannot load:
+            people, gear, browser, rocket, chart, home,
             money, book, globe, star
+   The card LOGO is taken automatically from the website's own
+   favicon (Google favicon service) — no logo file needed.
    Only the ADMIN can add websites on the page itself:
    click the © line in the footer, log in, then use the
    Admin Panel. Those saves live in the admin's browser
    (localStorage); edit this file to make them permanent.
+
+   The 15 tools below are the same "Tools & applications"
+   (Free Tools) added inside CivilOS AI on 2026-12-02.
    ============================================================ */
 window.DEFAULT_SITES = [
   {
@@ -25,19 +31,130 @@ window.DEFAULT_SITES = [
     icon: "gear",
     featured: true
   },
-  { id: "web1", name: "Web 1", title: "Title 1", url: "", desc: "A new website will be added here soon.", icon: "people" },
-  { id: "web2", name: "Web 2", title: "Title 2", url: "", desc: "A new website will be added here soon.", icon: "gear" },
-  { id: "web3", name: "Web 3", title: "Title 3", url: "", desc: "A new website will be added here soon.", icon: "browser" },
-  { id: "web4", name: "Web 4", title: "Title 4", url: "", desc: "A new website will be added here soon.", icon: "rocket" },
-  { id: "web5", name: "Web 5", title: "Title 5", url: "", desc: "A new website will be added here soon.", icon: "chart" },
-  { id: "web6", name: "Web 6", title: "Title 6", url: "", desc: "A new website will be added here soon.", icon: "home" },
-  { id: "web7", name: "Web 7", title: "Title 7", url: "", desc: "A new website will be added here soon.", icon: "money" },
-  { id: "web8", name: "Web 8", title: "Title 8", url: "", desc: "A new website will be added here soon.", icon: "book" },
-  { id: "web9", name: "Web 9", title: "Title 9", url: "", desc: "A new website will be added here soon.", icon: "globe" }
+  {
+    id: "aibuildingtools",
+    name: "AI Building Tools",
+    title: "AI Building Tools",
+    url: "https://aibuildingtools.com",
+    desc: "Directory of 125+ AI construction tools for architects, contractors, and project managers. Compare features, pricing, and reviews.",
+    icon: "star"
+  },
+  {
+    id: "photopea",
+    name: "Photopea",
+    title: "Photopea",
+    url: "https://www.photopea.com",
+    desc: "Full Photoshop-style image editor in the browser — layers, PSD files and export, no account needed.",
+    icon: "browser"
+  },
+  {
+    id: "excalidraw",
+    name: "Excalidraw",
+    title: "Excalidraw",
+    url: "https://excalidraw.com",
+    desc: "Hand-drawn style whiteboard for quick sketches, site diagrams and markups.",
+    icon: "browser"
+  },
+  {
+    id: "ilovepdf",
+    name: "iLovePDF",
+    title: "iLovePDF",
+    url: "https://www.ilovepdf.com",
+    desc: "Merge, split, compress, convert and edit PDF files online for free.",
+    icon: "book"
+  },
+  {
+    id: "iloveimg",
+    name: "iLoveIMG",
+    title: "iLoveIMG",
+    url: "https://www.iloveimg.com",
+    desc: "Compress, resize, convert and enhance images online, including AI image enhancement.",
+    icon: "browser"
+  },
+  {
+    id: "ai-background-remover",
+    name: "BG Remover",
+    title: "AI Background Remover",
+    url: "https://not-lain-background-removal.hf.space",
+    desc: "One-click AI removal of image backgrounds using the BiRefNet model.",
+    icon: "star"
+  },
+  {
+    id: "desmos-calculator",
+    name: "Desmos",
+    title: "Desmos Calculator",
+    url: "https://www.desmos.com/calculator",
+    desc: "Free scientific and graphing calculator for curves, geometry checks and maths.",
+    icon: "chart"
+  },
+  {
+    id: "geogebra-calculator",
+    name: "GeoGebra",
+    title: "GeoGebra Calculator",
+    url: "https://www.geogebra.org/calculator",
+    desc: "Geometry, graphing and 3D calculator suite for visualisation and checks.",
+    icon: "chart"
+  },
+  {
+    id: "calculator-net",
+    name: "Calculator",
+    title: "Calculator.net",
+    url: "https://www.calculator.net",
+    desc: "200+ free calculators including construction, concrete, finance and maths.",
+    icon: "chart"
+  },
+  {
+    id: "calcresource",
+    name: "CalcResource",
+    title: "CalcResource",
+    url: "https://calcresource.com",
+    desc: "Structural and mechanical engineering calculators — beams, sections and mechanics.",
+    icon: "gear"
+  },
+  {
+    id: "unitconverters-net",
+    name: "Unit Converter",
+    title: "UnitConverters.net",
+    url: "https://www.unitconverters.net",
+    desc: "Unit conversion for length, area, volume, pressure and all engineering units.",
+    icon: "chart"
+  },
+  {
+    id: "witeboard",
+    name: "Witeboard",
+    title: "Witeboard",
+    url: "https://witeboard.com",
+    desc: "Instant shareable whiteboard — open, draw and share a link, no sign-up.",
+    icon: "browser"
+  },
+  {
+    id: "js-paint",
+    name: "JS Paint",
+    title: "JS Paint",
+    url: "https://jspaint.app",
+    desc: "MS Paint-style image editor in the browser for quick annotations on photos and screenshots.",
+    icon: "browser"
+  },
+  {
+    id: "flux-image-generator",
+    name: "FLUX",
+    title: "FLUX Image Generator",
+    url: "https://black-forest-labs-flux-1-schnell.hf.space",
+    desc: "Free AI image generation from a text prompt — FLUX.1-schnell by Black Forest Labs, no sign-up needed.",
+    icon: "rocket"
+  },
+  {
+    id: "you-com-ai-chat",
+    name: "You.com",
+    title: "You.com AI Chat",
+    url: "https://you.com",
+    desc: "AI chat and search with cited sources — free for basic use, no sign-up needed.",
+    icon: "star"
+  }
 ];
 
 window.NEWS_ITEMS = [
-  { date: "Latest", title: "Welcome to Your Domain hub", text: "All your websites in one place — Home, Civil OS, Web 1 to Web 9 and News, exactly as shown in the design." },
-  { date: "How to", title: "Add any website in 10 seconds", text: "Tap + Add Website, give it a name and paste its link. It appears in the top tabs and in the cards below right away." },
+  { date: "Latest", title: "15 CivilOS tools are now here", text: "All the Tools & applications from CivilOS AI — Photopea, iLovePDF, Desmos, FLUX and more — now live in this hub with their logos and descriptions." },
+  { date: "How to", title: "Admin adds new websites", text: "Only the admin can add or remove websites: click the © line in the footer, log in, and use the Admin Panel." },
   { date: "Tip", title: "Some sites open in a new tab", text: "A few websites block being shown inside another page. For those, the hub shows a big Open Website button instead." }
 ];

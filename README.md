@@ -2,6 +2,9 @@
 
 A website hub built exactly like the design photo: one page where **any website can be added** and opened from a single place.
 
+## Included websites
+CivilOS AI plus the same 15 “Tools & applications” (Free Tools) that were added inside CivilOS AI on 2026-12-02 — each with its real logo (auto-loaded favicon), title, description and link: AI Building Tools, Photopea, Excalidraw, iLovePDF, iLoveIMG, AI Background Remover, Desmos Calculator, GeoGebra Calculator, Calculator.net, CalcResource, UnitConverters.net, Witeboard, JS Paint, FLUX Image Generator, You.com AI Chat. The list lives in `sites.js`.
+
 ## What it looks like
 - Dark header with logo + **Domain Name**, top bar with Call / Email / Address and social icons
 - Navigation tabs: **HoME · Civil OS · Web 1 · Web 2 · Web 3 · Web 4 · Web 5 · Web 6 · Web 7 · Web 8 · Web 9 · news**

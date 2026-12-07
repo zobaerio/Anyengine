@@ -42,6 +42,17 @@
   var frameTimer = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+  function logoUrl(s) {
+    if (s.logo) return s.logo;
+    var h = hostOf(s.url || "");
+    return h ? "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(h) + "&sz=128" : "";
+  }
+  function logoHtml(s, cls) {
+    var lu = logoUrl(s);
+    if (lu) return '<img class="' + cls + '" src="' + esc(lu) + '" alt="" loading="lazy" onerror="this.remove()">';
+    return "";
+  }
   function normUrl(u) {
     u = String(u || "").trim();
     if (!u) return "";
@@ -74,8 +85,9 @@
               '<button data-del="' + esc(s.id) + '" title="Remove">🗑️</button>' +
             "</div>"
           : "") +
-        '<div class="icon">' + (ICONS[s.icon] || ICONS.globe) + "</div>" +
-        "<h3>" + esc(s.title) + " <small>(" + esc(s.name) + ")</small></h3>" +
+        '<div class="icon">' + logoHtml(s, "card-logo") + '<span class="icon-fallback">' + (ICONS[s.icon] || ICONS.globe) + "</span></div>" +
+        "<h3>" + esc(s.title) + "</h3>" +
+        (s.url ? '<div class="card-domain">' + esc(hostOf(s.url)) + "</div>" : "") +
         "<p>" + esc(s.desc) + "</p>" +
         (has
           ? '<button class="card-open" data-open="' + esc(s.id) + '">Visit Site</button>'
@@ -214,7 +226,7 @@
   function closeLogin() { loginBackdrop.hidden = true; }
   function renderAdminList() {
     document.getElementById("adminList").innerHTML = getSites().map(function (s) {
-      return '<div class="admin-row"><span class="ar-icon">' + (ICONS[s.icon] || ICONS.globe) + "</span>" +
+      return '<div class="admin-row"><span class="ar-icon">' + logoHtml(s, "ar-logo") + '<span class="icon-fallback-sm">' + (ICONS[s.icon] || ICONS.globe) + "</span></span>" +
         '<div class="ar-main"><div class="ar-name">' + esc(s.name) + " — " + esc(s.title) + "</div>" +
         '<div class="ar-url">' + esc(s.url || "No link yet") + "</div></div>" +
         '<button data-admin-edit="' + esc(s.id) + '">✏️ Edit</button>' +
