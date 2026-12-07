@@ -1,4 +1,4 @@
-/* Your-Domain hub logic
+/* AnyEngine hub logic
    - Nav tabs + cards are built from sites.js defaults merged with
      the visitor's own saved sites (localStorage "yourDomainSites").
    - Clicking a site opens it in the embedded viewer; if a site
@@ -204,7 +204,7 @@
       name: name,
       title: document.getElementById("fTitle").value.trim() || name,
       url: url,
-      desc: document.getElementById("fDesc").value.trim() || "Added from the Your-Domain hub.",
+      desc: document.getElementById("fDesc").value.trim() || "Added from the AnyEngine hub.",
       icon: document.getElementById("fIcon").value,
       custom: true, deleted: false
     });
@@ -339,7 +339,7 @@
     var data = { sites: loadSaved(), settings: getSettings(), news: getNews(), log: getLog(), exportedAt: new Date().toISOString() };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "your-domain-backup.json"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "anyengine-backup.json"; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     addLog("Downloaded backup");
   }
