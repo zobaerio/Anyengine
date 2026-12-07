@@ -251,3 +251,70 @@ button{font:inherit;cursor:pointer}
 .dash-tabs button{transition:all .2s}
 .dash-tabs button:hover{transform:translateY(-2px)}
 @media (max-width:520px){.hero{min-height:430px}.hero-content{padding:38px 26px}}
+
+/* ============================================================
+   RESPONSIVE v3 — phone / tablet / desktop polish
+   ============================================================ */
+img{max-width:100%}
+h1{font-size:clamp(26px,6.2vw,40px)}
+.logo-name{font-size:clamp(20px,5.4vw,27px)}
+.how h2{font-size:clamp(20px,5vw,26px)}
+
+/* Tablet and below */
+@media (max-width:1024px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
+/* Small tablet / large phone */
+@media (max-width:768px){
+  .topbar-inner{gap:8px 16px;font-size:11.5px;padding:7px 12px}
+  .tb-social{margin-left:auto}
+  .site-header{flex-wrap:wrap;padding:0 12px}
+  .logo-wrap{flex:1 1 auto;margin-left:-12px;padding:12px 16px 12px 14px}
+  .header-add{margin:10px 0 4px auto}
+  .hero-content{max-width:100%;padding:40px 30px}
+  .viewer-frame-wrap iframe{height:52vh;min-height:340px}
+  .modal{padding:18px 14px;border-radius:12px}
+  .modal.dashboard{max-width:100%}
+  .dash-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .dash-tabs::-webkit-scrollbar{display:none}
+  .dash-tabs button{flex:none}
+  .admin-row{flex-wrap:wrap}
+  .admin-row .ar-main{flex:1 1 100%;order:-1}
+  .footer{font-size:13px;text-align:center}
+}
+/* Phones */
+@media (max-width:520px){
+  .cards{grid-template-columns:repeat(2,1fr);gap:9px}
+  .site-card{padding:16px 8px 13px;border-radius:12px}
+  .site-card .icon{width:56px;height:56px;font-size:26px}
+  .card-logo{width:40px;height:40px}
+  .site-card h3{font-size:12.5px;line-height:1.3}
+  .card-domain{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .site-card p{font-size:11.5px;line-height:1.5;min-height:52px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .card-open{padding:7px 12px;font-size:12.5px}
+  .how{padding:30px 12px 6px}
+  .news{padding:22px 12px 34px}
+  .viewer{padding:0 10px}
+  .viewer-head{padding:12px}
+  .viewer-actions{width:100%}
+  .viewer-actions .btn-open{flex:1;text-align:center}
+  .admin-bar{margin:0 10px 4px;font-size:13px}
+  .stat{padding:12px 6px}
+  .stat-num{font-size:22px}
+  .quick-actions .btn-save,.quick-actions .btn-ghost{flex:1 1 42%;text-align:center}
+  .sites-tools{flex-direction:column}
+  .sites-tools .btn-save{width:100%}
+  .hero-dots{bottom:10px}
+  .main-nav{padding:10px 10px;border-radius:0}
+}
+/* Very small phones */
+@media (max-width:360px){
+  .cards{grid-template-columns:1fr}
+  .site-card p{min-height:0}
+  .tb-item:nth-child(3){display:none}
+}
+/* Large screens */
+@media (min-width:1400px){
+  .topbar-inner,.site-header,.main-nav,.hero,.how,.news,.footer,.viewer,.admin-bar{max-width:1280px}
+}
