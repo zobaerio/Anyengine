@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain Name — Welcome to the World of Civil Engineering</title>
+<meta name="description" content="Your Domain hub: Home, Civil OS, Web 1–Web 9 and News in one place. Add any website and open it from here.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230ea5d8'/%3E%3Cpath d='M8 38c14 10 34 10 48-4-10 16-30 22-48 4z' fill='%238bc34a'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ===== Top utility bar ===== -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="tb-item"><span class="tb-ico">📞</span> CALL US <strong>123-456-7890</strong></span>
+    <span class="tb-item"><span class="tb-ico">✉️</span> EMAIL <strong>info@itcompany.com</strong></span>
+    <span class="tb-item"><span class="tb-ico">📍</span> ADDRESS <strong>15, Edison Street, Baltimore</strong></span>
+    <span class="tb-social">
+      <a href="#" aria-label="Facebook">f</a>
+      <a href="#" class="tw" aria-label="Twitter">🐦</a>
+      <a href="#" aria-label="LinkedIn">in</a>
+      <button class="search-btn" id="searchBtn" aria-label="Search">🔍</button>
+    </span>
+  </div>
+  <div class="search-row" id="searchRow" hidden>
+    <input id="searchInput" type="search" placeholder="Search websites… e.g. Civil OS, Web 3">
+  </div>
+</div>
+
+<!-- ===== Header / logo ===== -->
+<header class="site-header">
+  <div class="logo-wrap">
+    <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="32" cy="26" rx="24" ry="16" fill="none" stroke="#0ea5d8" stroke-width="5" transform="rotate(-18 32 26)"/>
+      <ellipse cx="32" cy="34" rx="24" ry="16" fill="none" stroke="#8bc34a" stroke-width="5" transform="rotate(14 32 34)"/>
+      <circle cx="32" cy="30" r="6" fill="#0ea5d8"/>
+    </svg>
+    <div>
+      <div class="logo-name">Domain Name</div>
+      <div class="logo-sub">Your websites, one hub</div>
+    </div>
+  </div>
+  <button class="add-btn header-add" id="addBtnTop">+ Add Website</button>
+</header>
+
+<!-- ===== Navigation tabs (built from sites.js + your saved sites) ===== -->
+<nav class="main-nav" id="mainNav" aria-label="Websites"></nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="homeHero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1>Welcome to the World of<br>Civil Engineering</h1>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Quis ipsum suspendisse ultrices gravida.</p>
+    <a class="explore-btn" href="#howItWorks">Explore <span class="explore-arrow">›</span></a>
+  </div>
+</section>
+
+<!-- ===== Embedded website viewer ===== -->
+<section class="viewer" id="viewer" hidden>
+  <div class="viewer-head">
+    <div>
+      <h2 id="viewerTitle">Website</h2>
+      <a id="viewerUrl" href="#" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="viewer-actions">
+      <a class="btn-open" id="viewerOpen" href="#" target="_blank" rel="noopener">Open Website ↗</a>
+      <button class="btn-close" id="viewerClose">✕ Close</button>
+    </div>
+  </div>
+  <div class="viewer-frame-wrap">
+    <iframe id="viewerFrame" title="Website preview" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <div class="viewer-fallback" id="viewerFallback" hidden>
+      <p>This website does not allow being shown inside another page.</p>
+      <a class="btn-open big" id="viewerFallbackOpen" href="#" target="_blank" rel="noopener">Open Website ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== How it works ===== -->
+<main class="how" id="howItWorks">
+  <div class="how-left">
+    <span class="kicker">HOW IT WORKS</span>
+    <h2>LOREM IPSUM DOLOR SIT AMET</h2>
+    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+    <img class="how-img" src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=900&q=80&auto=format&fit=crop" alt="Team working together in an office" loading="lazy">
+    <p class="how-note">Pick any tab above — <strong>Home, Civil OS, Web 1 to Web 9</strong> — or tap a card. The website opens right here inside the hub, or in a new tab if it blocks embedding. Add your own with <strong>+ Add Website</strong>.</p>
+  </div>
+  <div class="cards" id="siteCards" aria-live="polite"></div>
+</main>
+
+<!-- ===== News ===== -->
+<section class="news" id="newsSection">
+  <span class="kicker">NEWS</span>
+  <h2>Latest updates</h2>
+  <div class="news-grid" id="newsGrid"></div>
+</section>
+
+<footer class="footer">
+  <span>© <span id="year"></span> Domain Name — All your websites in one place.</span>
+  <button class="add-btn footer-add" id="addBtnBottom">+ Add Website</button>
+</footer>
+
+<!-- ===== Add / Edit website modal ===== -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Add a Website</h3>
+    <form id="siteForm">
+      <label>Tab name *
+        <input id="fName" required maxlength="24" placeholder="e.g. Web 10 or My Shop">
+      </label>
+      <label>Card title
+        <input id="fTitle" maxlength="48" placeholder="e.g. My Online Shop">
+      </label>
+      <label>Website link (URL) *
+        <input id="fUrl" required type="text" inputmode="url" placeholder="https://example.com">
+      </label>
+      <label>Short description
+        <textarea id="fDesc" rows="2" maxlength="140" placeholder="One line about this website…"></textarea>
+      </label>
+      <label>Icon
+        <select id="fIcon">
+          <option value="globe">🌐 Globe</option>
+          <option value="people">👥 People</option>
+          <option value="gear">⚙️ Gear / Engineering</option>
+          <option value="browser">🖥️ Browser</option>
+          <option value="rocket">🚀 Rocket</option>
+          <option value="chart">📊 Chart</option>
+          <option value="home">🏠 Home</option>
+          <option value="money">💰 Money</option>
+          <option value="book">📘 Book</option>
+          <option value="star">⭐ Star</option>
+        </select>
+      </label>
+      <p class="form-error" id="formError" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="modalCancel">Cancel</button>
+        <button type="submit" class="btn-save">Save Website</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="sites.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
